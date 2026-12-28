@@ -15,3 +15,13 @@ Open `swarm-topology-atlas.html` (single self-contained file), or serve the fold
 ## Limits
 
 Topology assignments are a reading of each system's own description; several systems combine patterns. Entries tagged "not re-checked" were not verified against the source. Link and hop counts describe the idealized wiring, not measurements. Buehler's swarm-scaling numbers are single-seed runs.
+
+## Interactive topology laboratory
+
+- [Live atlas](https://inquilinekea.github.io/swarm-topology-atlas/)
+- [Interactive laboratory](https://inquilinekea.github.io/swarm-topology-atlas/lab.html)
+- Open either bundled HTML offline (keep both next to each other for navigation).
+
+Compare 18 architectures, including OpenAI Swarm handoffs, OpenAI Agents SDK manager-as-tool and Hugging Face smolagents managed agents. Inspect directed reachability, failures, graph Laplacian eigenmodes, Hodge decomposition with explicit filled triangles, broadcast and mass-conserving diffusion, and seeded retrieval diversity. Protocol traces are explanatory examples rather than captured API transcripts. The agent count denotes primary agents; manager or artifact nodes are additional. Hodge analysis is bounded to 420 edges and 80 vertices, with higher-density graphs still available for topology analysis. Simulated retrieval is illustrative, not a benchmark of model quality or independent evidence.
+
+Run `node --test tests/*.cjs` and `python3 build.py` to test and regenerate both offline editions.

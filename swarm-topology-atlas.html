@@ -59,6 +59,7 @@ input[type=text],input[type=number]{font:inherit;padding:6px 9px;border:1px soli
 pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;font-size:12.5px;max-height:420px;overflow:auto;margin:10px 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+table{table-layout:auto}td,th{overflow-wrap:anywhere}.panel{min-width:0}.tlist button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}@media(max-width:520px){main{padding:16px 9px 40px}.panel{padding:9px}.grid{gap:8px}.ctl input[type=range]{min-width:0}.bars{grid-template-columns:minmax(90px,1fr) 1fr 42px}.ctl label{max-width:100%;flex-wrap:wrap}.card{min-width:0}table{font-size:11px}td,th{padding:5px 4px}.stat b{font-size:17px}.tlist button{font-size:12px;padding:5px 7px}}
 </style>
 </head>
 <body>
@@ -66,8 +67,9 @@ pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;f
 <h1>Swarm topology atlas</h1>
 <p class="lede">How agent swarms are wired, how each wiring scales with the number of agents, and who uses which: Markus Buehler's lab at MIT, the Swarms framework, and the people studying swarms as ecologies. The last section is a seed-pack generator for giving each subagent rare context so the swarm does not converge on the obvious answer.</p>
 
+<div class="panel" style="margin:18px 0;background:var(--wash);border-left:4px solid var(--acc2)"><h2 style="margin:0 0 8px">New: executable swarm topology laboratory</h2><p>Explore exact wiring, reachability matrices, message-passing protocols, Laplacian spectra, Hodge decomposition, hub removal, directed diffusion and a reproducible rare-context sharing experiment.</p><p><a class="btn" href="swarm-topology-lab.html" style="font-size:15px;font-weight:700">Open the interactive laboratory →</a> &nbsp; <a href="swarm-topology-lab.html?topo=oaihandoff">OpenAI Swarm</a> · <a href="swarm-topology-lab.html?topo=oaimanager">Agents SDK manager</a> · <a href="swarm-topology-lab.html?topo=hfmanager">Hugging Face smolagents</a></p></div>
 <h2>Topology explorer</h2>
-<p class="lede">Pick a wiring and drag the agent count. Circles are agents, squares are shared objects (board, world artifacts, selector).</p>
+<p class="lede">Pick a wiring and drag the primary-agent count. Managers can add an agent; shared boards, selectors and world artifacts are non-agent vertices. Single arrows are allowed one-way message arcs; plain links have both directions. Exact values are computed from the displayed graph.</p>
 <div class="grid">
   <div class="panel tlist" id="tlist"></div>
   <div class="panel">
@@ -96,25 +98,25 @@ pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;f
 
 <h2>Seeding entropy</h2>
 <blockquote>To swarm effectively, you must find a way to seed subagents with some notion of "entropy" or "rare context" so they don't just take the mid-tail path and stumble on regurgitated slop, and instead find some novel piece of information (an esoteric PDF).</blockquote>
-<p class="lede">Copies of one model given one prompt run the same search and return the same answer N times. The sources above measure this, and each fix has a counterpart in how you brief a subagent.</p>
+<p class="lede">Copies of one model given one prompt may repeat similar searches and evidence. Actual overlap depends on the search distribution. The sources above measure this, and each fix has a counterpart in how you brief a subagent.</p>
 <div class="panel" style="margin-top:12px">
 <table>
 <tr><th>Observed</th><th>Source</th><th>What to do when briefing subagents</th></tr>
 <tr><td>Homogeneous clones lost diversity as N grew (7.8 → 2.3 effective) and found a worse law than guilds (R² 0.545 vs 0.776 at N = 128).</td><td>Buehler, By Their Own Making</td><td>Never spawn N identical briefs. Give each agent a different source channel, role and starting document.</td></tr>
 <tr><td>With no shared whiteboard, agents found 0 terms.</td><td>Buehler, By Their Own Making</td><td>Diversity alone is not enough: findings must land somewhere other agents can retrieve them.</td></tr>
 <tr><td>Independent agents amplified errors 17.2× and did worse than one agent.</td><td>Kim et al.</td><td>Parallel fan-out needs a check step; do not just concatenate reports.</td></tr>
-<tr><td>About 13% of discussion was echo of other agents; the swarm sat far below criticality (T/Tc ≈ 1.9).</td><td>Rogers, isingslop</td><td>Have agents post a first finding before they read the board, so early posts do not frame everyone.</td></tr>
+<tr><td>About 13% of discussion was echo of other agents; the swarm sat above the reported critical temperature (T/Tc ≈ 1.9; subcritical ordering).</td><td>Rogers, isingslop</td><td>Have agents post a first finding before they read the board, so early posts do not frame everyone.</td></tr>
 <tr><td>64.9% of turns invoked no tool.</td><td>HierarchySwarm</td><td>Require an artifact per turn: a document found, a number computed, with how it was found.</td></tr>
 <tr><td>Shared societies gave broader portfolios; isolated best-of-N stayed competitive for the single best artifact.</td><td>SwarmWorld</td><td>Use a shared swarm when you want coverage, isolated runs when you want one best answer.</td></tr>
-<tr><td>Irregular topologies beat regular ones.</td><td>MacNet</td><td>Break symmetry in the wiring too, not only in the prompts.</td></tr>
+<tr><td>Small-world-like topologies performed better in the MacNet experiments.</td><td>MacNet</td><td>Compare different wiring and prompts under matched budgets; no topology wins every task.</td></tr>
 </table>
 </div>
 
 <h3 style="margin-top:22px">Seed-pack generator</h3>
-<p class="lede">Assigns each subagent a different rare-context channel, drawn from gwern's search tips and Clew's "A secret web", plus rules that follow from the table above. Paste the output into your orchestrator's brief.</p>
+<p class="lede">Distributes subagents across rare-context channels, repeating channels with different constraints when needed, drawn from gwern's search tips and Clew's "A secret web", plus rules that follow from the table above. Paste the output into your orchestrator's brief.</p>
 <div class="panel" style="margin-top:10px">
   <div class="ctl" style="margin-top:0">
-    <label>Topic <input id="topic" type="text" value="scaling laws for multi-agent LLM systems" style="width:min(420px,70vw)"></label>
+    <label>Topic <input id="topic" type="text" value="scaling laws for multi-agent LLM systems" style="width:min(420px,70vw);max-width:100%"></label>
     <label>Subagents <input id="k" type="number" min="1" max="64" value="8" style="width:72px"></label>
     <label>Seed <input id="rs" type="number" value="1" style="width:72px"></label>
     <button class="btn" id="copy">Copy</button>
@@ -126,9 +128,87 @@ pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;f
 </div>
 
 <h2>Sources and limits</h2>
-<p class="small mute">Entries marked "not re-checked" were written from memory. Topology assignments are this page's reading of each system's description; several real systems combine patterns. Link counts and hop counts are properties of the idealized wiring. Buehler's swarm-scaling numbers are single-seed. Checked 2026-12-28.</p>
+<p class="small mute">Entries marked "not re-checked" were written from memory. Topology assignments are this page's reading of each system's description; several real systems combine patterns. Link counts and hop counts are properties of the idealized wiring. Buehler's swarm-scaling numbers are single-seed. Catalog source checks dated 2026-12-28; teaching models are not reproduced experiments.</p>
 <p class="small" id="srclist"></p>
 </main>
+<script>
+/* Exact, deterministic teaching graphs. CommonJS for tests; browser global for offline HTML. */
+(function(root,factory){const api=factory();if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.SwarmCore=api})(globalThis,function(){
+"use strict";
+const rng=seed=>{let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}};
+const pair=(a,b)=>a<b?a+":"+b:b+":"+a;
+const circle=(n,r,cx=300,cy=245,phase=-Math.PI/2)=>Array.from({length:n},(_,i)=>({x:cx+r*Math.cos(phase+2*Math.PI*i/n),y:cy+r*Math.sin(phase+2*Math.PI*i/n)}));
+const grid=(n)=>{let cols=Math.ceil(Math.sqrt(n*1.25)),rows=Math.ceil(n/cols);return Array.from({length:n},(_,i)=>({x:cols===1?300:55+490*(i%cols)/(cols-1),y:rows===1?245:45+400*Math.floor(i/cols)/(rows-1)}))};
+const labels={chain:"Sequential chain",independent:"Independent / best-of-N",star:"Orchestrator star",tree:"Nested hierarchy",ring:"Directed conversation ring",mesh:"Peer mesh",layered:"Layered mixture",dag:"Irregular DAG",market:"Bid / route",cluster:"Cluster hierarchy",blackboard:"Shared blackboard",guilds:"Four guilds + board",spatial:"Spatial artifact network",smallworld:"Small-world rewiring",triad:"Three-agent triangle",oaihandoff:"OpenAI Swarm handoff routing",oaimanager:"OpenAI Agents SDK · manager",hfmanager:"Hugging Face smolagents · manager"};
+const descriptions={
+ chain:"One-way sequential passage of work; no reverse edges.",independent:"Workers report to an external selector, but do not exchange reports.",star:"Bidirectional worker ↔ orchestrator request/result channels. The orchestrator is an additional agent.",tree:"Bidirectional delegation and return along a rooted 4-ary tree. The root is part of N.",ring:"Directed cycle: each agent can pass to its successor. Not a full-history group chat.",mesh:"Every pair can address each other in both directions.",layered:"Exactly N primary agents, distributed over up to three layers; forward messages to every agent in the next layer, then one external aggregator.",dag:"Seeded forward-only workflow, with nearest-layer parent and occasional earlier skip. This is a generated example, not MacNet's experimental graph.",market:"All workers bid to an external router, which dispatches to one chosen winner.",cluster:"Local peer meshes; one representative per cluster communicates with an additional coordinator.",blackboard:"Write and read edges connect agents to a shared artifact board. No direct agent↔agent edges.",guilds:"Four role groups allocated 1:3:3:1; local bidirectional ring plus read/write board.",spatial:"Agents access their two nearest persistent artifacts; earlier-to-later inheritance links are local and directed.",smallworld:"Ring lattice with rewired links, in the spirit of Watts–Strogatz. Fixed physical link budget, deterministic seed.",triad:"Exactly three agents and three bidirectional links. Triangle face can be absent or added explicitly; pairwise wiring stays the same.",oaihandoff:"Illustrative configurable handoff graph: router can transfer active conversation to specialists, specialists can return to router. Allowed transitions do not imply simultaneous broadcasts.",oaimanager:"Illustrative Agents SDK agents-as-tools: manager remains owner, calls specialists and receives results.",hfmanager:"Illustrative smolagents managed_agents hierarchy: manager calls named specialists and receives task reports. Separate specialist memories; no assumed peer bus."};
+function build(id,n=16,seed=1,rewire=.2){
+ if(!labels[id])throw Error("Unknown topology "+id);n=Math.min(256,Math.max(1,Math.round(n)||1));if(id==="triad")n=3;
+ const random=rng(seed),nodes=[],arcs=[],seen=new Set();
+ function addNode(p,kind="agent",label,agent=true,grp){let i=nodes.length;nodes.push({...p,id:i,kind,label:label||("A"+(i+1)),agent,grp});return i}
+ const add=(a,b,both=false)=>{if(a!==b&&!seen.has(a+":"+b)){seen.add(a+":"+b);arcs.push([a,b])}if(both)add(b,a)};
+ const addAgents=pts=>pts.forEach(p=>addNode(p));
+ const around=()=>{if(n<=28)return circle(n,n===1?0:193);let groups=Math.ceil(n/32),out=[];for(let j=0,left=n;j<groups;j++){let m=Math.ceil(left/(groups-j));out.push(...circle(m,195-j*130/Math.max(1,groups-1),300,245,-Math.PI/2+j*.12));left-=m}return out};
+ const hub=(kind,label,agent)=>addNode({x:300,y:245},kind,label,agent);
+ if(id==="chain"){const p=grid(n),cols=Math.ceil(Math.sqrt(n*1.25));p.forEach((q,i)=>{if(Math.floor(i/cols)%2)q.x=600-q.x});addAgents(p);for(let i=1;i<n;i++)add(i-1,i)}
+ else if(["independent","star","market","blackboard","oaihandoff","oaimanager","hfmanager"].includes(id)){addAgents(around());const external=["independent","market","blackboard"].includes(id),kind=id==="blackboard"?"board":external?"hub":"lead",title=id==="blackboard"?"Board":id==="market"?"Router":id==="independent"?"Selector":id==="oaihandoff"?"Router agent":"Manager",h=hub(kind,title,!external);for(let i=0;i<n;i++)add(i,h,!["independent","market"].includes(id));if(id==="market")add(h,Math.floor(random()*n));}
+ else if(id==="ring"||id==="mesh"||id==="triad"||id==="smallworld"){addAgents(around());if(id==="mesh"||id==="triad"){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)add(i,j,true)}else if(id==="ring"){for(let i=0;i<n;i++)add(i,(i+1)%n)}else{const links=new Map(),k=Math.min(2,Math.floor((n-1)/2));for(let i=0;i<n;i++)for(let d=1;d<=k;d++){let j=(i+d)%n;links.set(pair(i,j),[i,j]);}if(n===2)links.set("0:1",[0,1]);const original=[...links.values()];for(const [i,j] of original)if(random()<rewire){let candidates=nodes.map(x=>x.id).filter(x=>x!==i&&!links.has(pair(i,x)));if(candidates.length){let target=candidates[Math.floor(random()*candidates.length)];links.delete(pair(i,j));links.set(pair(i,target),[i,target])}}for(const [a,b] of links.values())add(a,b,true)}}
+ else if(id==="tree"){let levels=[],dep=[];for(let i=0;i<n;i++){let d=i?dep[Math.floor((i-1)/4)]+1:0;dep.push(d);(levels[d]??=[]).push(i)}for(let i=0;i<n;i++){let d=dep[i],l=levels[d];addNode({x:50+500*(l.indexOf(i)+.5)/l.length,y:55+380*d/Math.max(1,levels.length-1)},i===0?"lead":"agent",i===0?"Director":undefined);if(i)add(Math.floor((i-1)/4),i,true)}}
+ else if(id==="layered"||id==="dag"){let count=id==="layered"?Math.min(3,n):Math.min(n,Math.max(2,Math.ceil(Math.sqrt(n)))),ls=Array.from({length:count},()=>[]);for(let j=0;j<n;j++)ls[Math.min(count-1,Math.floor(j*count/n))].push(j);for(let l=0;l<count;l++)for(let k=0;k<ls[l].length;k++)addNode({x:55+(id==="layered"?390:490)*l/Math.max(1,count-1),y:40+410*(k+.5)/ls[l].length},"agent",undefined,true,l);
+   if(id==="layered"){for(let l=0;l<count-1;l++)for(const a of ls[l])for(const b of ls[l+1])add(a,b);let h=addNode({x:550,y:245},"hub","Aggregator",false);for(const a of ls.at(-1))add(a,h)}
+   else for(let l=1;l<count;l++)for(const b of ls[l]){let prev=ls[l-1],earlier=ls.slice(0,l).flat();add(prev[Math.floor(random()*prev.length)],b);if(random()<.6)add(earlier[Math.floor(random()*earlier.length)],b)}
+ }
+ else if(id==="cluster"||id==="guilds"){let k=id==="guilds"?4:Math.max(1,Math.round(Math.sqrt(n))),counts=[];if(id==="guilds"){let ratio=[1,3,3,1],sum=0;counts=ratio.map(q=>{let count=Math.floor(n*q/8);sum+=count;return count});for(let j=0;sum<n;j++,sum++)counts[[1,2,0,3][j%4]]++}else counts=Array.from({length:k},(_,i)=>Math.floor(n/k)+(i<n%k?1:0));const cs=id==="guilds"?[{x:150,y:120},{x:450,y:120},{x:450,y:365},{x:150,y:365}]:circle(k,k===1?0:152);const clusters=[];for(let i=0;i<k;i++){let m=counts[i],ids=[],ps=circle(m,m<=1?0:Math.min(id==="guilds"?95:61,18+6*Math.sqrt(m)*2.2),cs[i].x,cs[i].y);for(let p of ps)ids.push(addNode(p,"agent",undefined,true,i));clusters.push(ids);
+   if(id==="cluster"){for(let a=0;a<m;a++)for(let b=a+1;b<m;b++)add(ids[a],ids[b],true)}else{for(let j=0;j<m;j++)if(m>1)add(ids[j],ids[(j+1)%m],true)}}
+  const h=hub(id==="guilds"?"board":"lead",id==="guilds"?"Board":"Coordinator",id!=="guilds");for(const ids of clusters)if(id==="guilds"){for(const a of ids)add(a,h,true)}else if(ids.length)add(ids[0],h,true);
+ }else if(id==="spatial"){for(let i=0;i<n;i++)addNode({x:40+520*random(),y:35+420*random()});const m=Math.max(1,Math.round(n/3));for(let j=0;j<m;j++)addNode({x:60+480*random(),y:55+380*random()},"art","Artifact "+(j+1),false);const dist=(a,b)=>Math.hypot(nodes[a].x-nodes[b].x,nodes[a].y-nodes[b].y);for(let i=0;i<n;i++)nodes.slice(n).sort((a,b)=>dist(i,a.id)-dist(i,b.id)).slice(0,2).forEach(q=>add(i,q.id,true));for(let j=n+1;j<n+m;j++){let prev=nodes.slice(n,j).sort((a,b)=>dist(j,a.id)-dist(j,b.id));if(prev.length&&dist(j,prev[0].id)<170)add(prev[0].id,j)}}
+ const edges=[...new Set(arcs.map(a=>pair(...a)))].map(p=>p.split(":").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ return {id,n,seed,rewire,nodes,arcs,edges};
+}
+function without(g,disabled=[]){let d=new Set(disabled);return {...g,nodes:g.nodes.map(x=>({...x,disabled:d.has(x.id)})),arcs:g.arcs.filter(a=>a.every(x=>!d.has(x))),edges:g.edges.filter(a=>a.every(x=>!d.has(x)))}}
+function adjacency(g,weak=false){const a=g.nodes.map(()=>[]);for(const [i,j] of weak?g.edges:g.arcs){a[i].push(j);if(weak)a[j].push(i)}return a}
+function bfs(a,s){let d=new Int32Array(a.length).fill(-1),q=[s];d[s]=0;for(let i=0;i<q.length;i++)for(const v of a[q[i]])if(d[v]<0){d[v]=d[q[i]]+1;q.push(v)}return d}
+function metrics(g,detail=true){
+ let active=g.nodes.filter(x=>!x.disabled).map(x=>x.id),agents=g.nodes.filter(x=>x.agent&&!x.disabled).map(x=>x.id),out=adjacency(g),weak=adjacency(g,true),indeg=g.nodes.map(()=>0);for(const [a,b] of g.arcs)indeg[b]++;
+ let seen=new Set(),components=0,largest=0;for(const i of active)if(!seen.has(i)){let d=bfs(weak,i),c=0;components++;for(const j of active)if(d[j]>=0){seen.add(j);c++}largest=Math.max(largest,c)}
+ let reachable=0,total=agents.length*(agents.length-1),sum=0,max=0,weakSum=0,weakReach=0,weakMax=0,reachMatrix=[];
+ if(detail)for(const a of agents){let d=bfs(out,a),w=bfs(weak,a);reachMatrix.push(agents.map(b=>d[b]));for(const b of agents)if(a!==b){if(d[b]>=0){reachable++;sum+=d[b];max=Math.max(max,d[b])}if(w[b]>=0){weakReach++;weakSum+=w[b];weakMax=Math.max(weakMax,w[b])}}}
+ let v=active.length,m=g.edges.length,peakIn=Math.max(0,...active.map(i=>indeg[i])),hub=active.find(i=>indeg[i]===peakIn)??null,cutNodes=[];
+ if(detail&&active.length<=80)for(const i of active){let rest=active.filter(x=>x!==i),a=weak.map((ns,j)=>j===i?[]:ns.filter(x=>x!==i)),seen=new Set(),cc=0;for(const x of rest)if(!seen.has(x)){cc++;let d=bfs(a,x);for(const z of rest)if(d[z]>=0)seen.add(z)}if(cc>components)cutNodes.push(i)}
+ return {active:v,agents:agents.length,workerCount:g.n,links:m,arcs:g.arcs.length,components,largest,cycleRank:m-v+components,peakIn,hub,indeg,outdeg:out.map(x=>x.length),degree:weak.map(x=>x.length),reachable,total,reach:total?reachable/total:null,avg:reachable?sum/reachable:null,maxReach:reachable?max:null,weakAvg:weakReach?weakSum/weakReach:null,weakDiam:weakReach?weakMax:null,weakReach,cutNodes,reachMatrix,agentIds:agents};
+}
+function triangles(g,cap=25000){const set=new Set(g.edges.map(e=>pair(...e))),adj=adjacency(g,true),out=[];for(let i=0;i<g.nodes.length;i++)for(const j of adj[i])if(j>i)for(const k of adj[j])if(k>j&&set.has(pair(i,k))){out.push([i,j,k]);if(out.length>cap)throw Error("Triangle enumeration limit")};return out}
+function laplacian(g){let ids=g.nodes.filter(x=>!x.disabled).map(x=>x.id),ix=new Map(ids.map((v,i)=>[v,i])),n=ids.length,L=Array.from({length:n},()=>new Float64Array(n));for(const[a,b]of g.edges){let i=ix.get(a),j=ix.get(b);L[i][i]++;L[j][j]++;L[i][j]--;L[j][i]--}return {L,ids}}
+function eigensystem(matrix){let n=matrix.length,A=matrix.map(x=>Float64Array.from(x)),V=Array.from({length:n},(_,i)=>Float64Array.from({length:n},(_,j)=>i===j?1:0));if(n>80)throw Error("Spectrum limit 80 vertices");let maxOff=0;
+ for(let sweep=0;sweep<60;sweep++){maxOff=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){let apq=A[p][q];maxOff=Math.max(maxOff,Math.abs(apq));if(Math.abs(apq)<1e-11)continue;let theta=.5*Math.atan2(2*apq,A[q][q]-A[p][p]),c=Math.cos(theta),s=Math.sin(theta),app=A[p][p],aqq=A[q][q];for(let k=0;k<n;k++)if(k!==p&&k!==q){let u=A[k][p],v=A[k][q];A[k][p]=A[p][k]=c*u-s*v;A[k][q]=A[q][k]=s*u+c*v;}A[p][p]=c*c*app-2*s*c*apq+s*s*aqq;A[q][q]=s*s*app+2*s*c*apq+c*c*aqq;A[p][q]=A[q][p]=0;for(let k=0;k<n;k++){let u=V[k][p],v=V[k][q];V[k][p]=c*u-s*v;V[k][q]=s*u+c*v}}if(maxOff<1e-9)break}
+ let order=Array.from({length:n},(_,i)=>i).sort((a,b)=>A[a][a]-A[b][b]),values=order.map(i=>Math.abs(A[i][i])<1e-9?0:A[i][i]),vectors=order.map(i=>Array.from({length:n},(_,j)=>V[j][i]));let residual=0;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let e=-values[j]*vectors[j][i];for(let k=0;k<n;k++)e+=matrix[i][k]*vectors[j][k];residual=Math.max(residual,Math.abs(e))}return {values,vectors,residual,maxOff}}
+const dot=(a,b)=>{let v=0;for(let i=0;i<a.length;i++)v+=a[i]*b[i];return v},norm=a=>Math.sqrt(dot(a,a)),sub=(a,b)=>Float64Array.from(a,(v,i)=>v-b[i]);
+function augment(basis,v){for(let pass=0;pass<2;pass++)for(const q of basis){let u=dot(v,q);for(let i=0;i<v.length;i++)v[i]-=u*q[i]}let z=norm(v);if(z<1e-9)return false;for(let i=0;i<v.length;i++)v[i]/=z;basis.push(v);return true}
+function project(f,basis){let out=new Float64Array(f.length);for(const q of basis){let u=dot(f,q);for(let i=0;i<f.length;i++)out[i]+=u*q[i]}return out}
+function boundary(g,tri){const index=new Map(g.edges.map(([a,b],i)=>[pair(a,b),i])),v=new Float64Array(g.edges.length);for(const[a,b]of [[tri[0],tri[1]],[tri[1],tri[2]],[tri[2],tri[0]]]){let i=index.get(pair(a,b));if(i===undefined)throw Error("2-face outside 1-skeleton");v[i]+=a<b?1:-1}return v}
+function divergence(g,f){let d=new Float64Array(g.nodes.length);g.edges.forEach(([a,b],i)=>{d[a]-=f[i];d[b]+=f[i]});return d}
+function hodge(g,f,faces=[]){
+ let m=g.edges.length;if(f.length!==m)throw Error("Edge flow has wrong length");if(m>420||g.nodes.length>80)throw Error("Hodge limit: 420 edges / 80 vertices. Choose a smaller or sparser graph.");
+ const gradientBasis=[],curlBasis=[],rank=metrics(g,false).cycleRank;for(const node of g.nodes.filter(a=>!a.disabled)){let v=new Float64Array(m);g.edges.forEach(([a,b],j)=>v[j]=(b===node.id?1:0)-(a===node.id?1:0));augment(gradientBasis,v)}
+ for(const t of faces){if(curlBasis.length===rank)break;augment(curlBasis,boundary(g,t))}
+ const gradient=project(f,gradientBasis),curl=project(f,curlBasis),harmonic=sub(sub(f,gradient),curl),energies=[gradient,curl,harmonic].map(x=>dot(x,x)),total=dot(f,f),div=norm(divergence(g,harmonic));let curlResidual=0;for(const t of faces)curlResidual=Math.max(curlResidual,Math.abs(dot(boundary(g,t),harmonic)));
+ return {gradient:[...gradient],curl:[...curl],harmonic:[...harmonic],energies,total,rankB1:gradientBasis.length,rankB2:curlBasis.length,beta1:rank-curlBasis.length,divResidual:div,curlResidual,orthogonality:Math.max(Math.abs(dot(gradient,curl)),Math.abs(dot(gradient,harmonic)),Math.abs(dot(curl,harmonic))),energyResidual:Math.abs(total-energies.reduce((a,b)=>a+b,0))};
+}
+function cycle(g){let adj=adjacency(g,true),eIndex=new Map(g.edges.map((e,i)=>[pair(...e),i]));for(let ei=0;ei<g.edges.length;ei++){let[a,b]=g.edges[ei],q=[b],prev=new Map([[b,-1]]);for(let j=0;j<q.length&&!prev.has(a);j++)for(const v of adj[q[j]]){if(pair(q[j],v)===pair(a,b)||prev.has(v))continue;prev.set(v,q[j]);q.push(v)}if(prev.has(a)){let f=new Float64Array(g.edges.length);f[ei]=1;let x=a;while(x!==b){let y=prev.get(x);f[eIndex.get(pair(y,x))]+=y<x?1:-1;x=y}return f}}return new Float64Array(g.edges.length)}
+function makeFlow(g,kind,seed=1,source=0){let r=rng(seed),p=g.nodes.map(a=>(a.id===source?-2:0)+.8*Math.sin(a.id*.72)),gradient=g.edges.map(([a,b])=>p[b]-p[a]),cy=cycle(g),tri=triangles(g)[0],tc=tri?boundary(g,tri):cy,noise=g.edges.map(()=>2*r()-1);if(kind==="gradient")return gradient;if(kind==="cycle")return [...cy];if(kind==="triangle")return [...tc];if(kind==="random")return noise;const unit=x=>{let z=norm(x);return Array.from(x,v=>z?v/z:0)};let x=unit(gradient),y=unit(cy),z=unit(noise);return x.map((v,i)=>v+y[i]+z[i]*.45)}
+function diffuse(g,source,iterations=30,alpha=.5){let a=adjacency(g),x=new Float64Array(g.nodes.length);if(g.nodes[source]&&!g.nodes[source].disabled)x[source]=1;let history=[Array.from(x)];for(let i=0;i<iterations;i++){let y=new Float64Array(x.length);for(let j=0;j<x.length;j++){let ns=a[j];if(!ns.length)y[j]+=x[j];else{y[j]+=x[j]*(1-alpha);for(let k of ns)y[k]+=x[j]*alpha/ns.length}}x=y;history.push(Array.from(x))}return history}
+function broadcast(g,source,iterations=30){let a=adjacency(g),have=new Set(),fresh=[source],history=[],messages=0; if(!g.nodes[source]||g.nodes[source].disabled)fresh=[];fresh.forEach(x=>have.add(x));history.push({reached:[...have],messages,transmissions:[]});for(let i=0;i<iterations;i++){let next=new Set(),transmissions=[];for(const j of fresh)for(const k of a[j]){messages++;transmissions.push([j,k]);if(!have.has(k))next.add(k)}fresh=[...next];fresh.forEach(x=>have.add(x));history.push({reached:[...have],messages,transmissions})}return history}
+function diversity(n,draws,channels,overlap,seed=1,trials=128){const run=(trial,diverse)=>{let r=rng((seed>>>0)+trial*7919),counts=new Map(),agency=[];for(let i=0;i<n;i++){let set=new Set();for(let j=0;j<draws;j++){let shared=r()<overlap,v=Math.floor(r()*12),s=shared?v:12+(diverse?i%channels:0)*12+v;counts.set(s,(counts.get(s)||0)+1);set.add(s)}agency.push([...set])}const hits=n*draws,entropy=-[...counts.values()].reduce((s,k)=>s+(k/hits)*Math.log(k/hits),0);return {unique:counts.size,effective:Math.exp(entropy),duplicates:1-counts.size/hits,agency,counts:[...counts.entries()]}};const paired=Array.from({length:trials},(_,t)=>[run(t,false),run(t,true)]);const summarize=k=>{let a=paired.map(x=>x[k]),avg=f=>a.reduce((s,x)=>s+x[f],0)/a.length;return {unique:avg("unique"),effective:avg("effective"),duplicates:avg("duplicates"),example:a[0]}};let delta=paired.map(([a,b])=>b.unique-a.unique).sort((a,b)=>a-b);return {same:summarize(0),diverse:summarize(1),delta:delta.reduce((a,b)=>a+b,0)/delta.length,range:[delta[0],delta.at(-1)],trials,pool:12*(1+channels)}}
+function artifactSpread(g,initial,rounds=12,budget=2){
+ // Ideal per-link dedup knows the receiver's previous-step set. Concurrent duplicate deliveries still count.
+ let sets=g.nodes.map((x,i)=>new Set(x.disabled?[]:initial[i]||[])),hist=[{sets:sets.map(s=>[...s]),messages:0,redundant:0,added:0}],messages=0,redundant=0,added=0;
+ for(let t=0;t<rounds;t++){const next=sets.map(s=>new Set(s));for(const [a,b] of g.arcs){const send=[...sets[a]].filter(x=>!sets[b].has(x)).sort((x,y)=>x-y).slice(0,budget);for(const item of send){messages++;if(next[b].has(item))redundant++;else{next[b].add(item);added++}}}sets=next;hist.push({sets:sets.map(s=>[...s]),messages,redundant,added})}
+ return hist
+}
+return {labels,descriptions,rng,build,without,adjacency,bfs,metrics,triangles,laplacian,eigensystem,boundary,divergence,makeFlow,hodge,diffuse,broadcast,diversity,artifactSpread,norm,dot,pair};
+});
+
+</script>
 <script>
 // All catalog data. "checked" = the source was read while building this page (2026-12-28);
 // false = summarized from memory and not re-read.
@@ -136,7 +216,7 @@ const TOPOLOGIES = [
   { id:"chain", name:"Chain (sequential)", who:"A → B → C; each agent sees the previous output.",
     links:n=>n-1, hops:n=>n-1, load:n=>1, cost:"Cheapest and most deterministic. Errors pass downstream unchecked; depth grows with N." },
   { id:"independent", name:"Independent (best-of-N)", who:"N isolated agents, same task; a selector keeps the best.",
-    links:n=>n, hops:n=>1, load:n=>n, cost:"Pure ensemble. No correction between agents, so the same mid-tail answer is repeated N times unless agents are seeded differently." },
+    links:n=>n, hops:n=>1, load:n=>n, cost:"Pure ensemble. No direct inter-agent correction; correlated search can cause repeated findings. Diversity is an empirical question." },
   { id:"star", name:"Star (orchestrator–workers)", who:"One lead decomposes, delegates and synthesizes.",
     links:n=>n, hops:n=>2, load:n=>n, cost:"Lead is the bottleneck and the only place results meet. Workers never see each other's work." },
   { id:"tree", name:"Tree (hierarchy)", who:"Director → sub-leads → workers.",
@@ -144,11 +224,11 @@ const TOPOLOGIES = [
   { id:"ring", name:"Ring (circular)", who:"Every agent answers in turn on one shared conversation.",
     links:n=>n, hops:n=>Math.floor(n/2), load:n=>2, cost:"Simple turn-taking. Latency grows linearly; late agents inherit all earlier framing." },
   { id:"mesh", name:"Mesh (group chat / debate)", who:"Everyone can address everyone.",
-    links:n=>n*(n-1)/2, hops:n=>1, load:n=>n-1, cost:"Quadratic links. Fast consensus, which is also fast convergence to the same answer." },
+    links:n=>n*(n-1)/2, hops:n=>1, load:n=>n-1, cost:"Quadratic links. Dense potential communication accelerates some diffusion processes; it does not establish consensus quality." },
   { id:"layered", name:"Layered ensemble (mixture of agents)", who:"Layers of parallel agents; each layer reads the whole previous layer; an aggregator finishes.",
     links:n=>{const w=Math.max(1,Math.round(n/3));return 2*w*w+w;}, hops:n=>4, load:n=>Math.max(1,Math.round(n/3)), cost:"Pays N× tokens for variance reduction. Width squared links between layers." },
   { id:"dag", name:"Irregular DAG (graph workflow)", who:"Directed acyclic graph with fan-out, fan-in and skips.",
-    links:n=>Math.round(1.6*n), hops:n=>Math.max(1,Math.ceil(Math.sqrt(n))), load:n=>4, cost:"Shape is a design lever. In MacNet, irregular topologies outperformed regular ones." },
+    links:n=>Math.round(1.6*n), hops:n=>Math.max(1,Math.ceil(Math.sqrt(n))), load:n=>4, cost:"Shape is a design lever. MacNet reported better performance for small-world-like topologies in its experiments." },
   { id:"market", name:"Market (auction / router)", who:"Agents bid confidence and cost; the best bid executes.",
     links:n=>n+1, hops:n=>2, load:n=>n, cost:"Selection without a boss model's guess. Rewards confident agents, not surprising ones." },
   { id:"cluster", name:"Hierarchy of clusters (hybrid)", who:"A hierarchy routes to clusters; inside a cluster agents talk peer-to-peer.",
@@ -161,11 +241,20 @@ const TOPOLOGIES = [
     links:n=>3*n, hops:n=>Math.max(1,Math.ceil(Math.sqrt(n))), load:n=>6, cost:"Locality limits echo. Reuse begins by observation, not conversation. The world, not a judge, decides what works." },
 ];
 
+TOPOLOGIES.push(...[
+ {id:"smallworld", name:"Small-world rewiring", who:"A ring lattice with seeded shortcuts and a fixed connection budget.", cost:"Compare reachability, clustering and spectral gap against a regular ring lattice."},
+ {id:"triad", name:"Three-agent triangle", who:"Three pairwise links; optional filled face in the Hodge lab.", cost:"Identical pairwise wiring can have a different higher-order cycle structure."},
+ {id:"oaihandoff",name:"OpenAI Swarm · handoffs",who:"A currently active agent transfers control to an allowed specialist.",cost:"One active conversation owner in this illustrative handoff route; not an autonomous peer broadcast."},
+ {id:"oaimanager",name:"OpenAI Agents SDK · agents as tools",who:"A manager invokes specialist agents and consumes returned results.",cost:"The manager remains conversation owner; allowed call/return channels form a star in this example."},
+ {id:"hfmanager",name:"Hugging Face · smolagents",who:"Manager calls named managed_agents as specialist tasks.",cost:"Separate specialist memory and returned reports; no implicit global peer chat."}
+].map(x=>({...x,links:n=>SwarmCore.build(x.id,n).edges.length,hops:n=>SwarmCore.metrics(SwarmCore.build(x.id,n)).maxReach,load:n=>SwarmCore.metrics(SwarmCore.build(x.id,n),false).peakIn})));
+
 const GROUPS = {
   lamm:"Buehler / LAMM (MIT)",
   swarms:"Swarms framework (swarms.world)",
   ecology:"Agent ecology and swarm physics",
   scaling:"Scaling studies and reference systems",
+  frameworks:"OpenAI & Hugging Face · message passing",
 };
 
 const SYSTEMS = [
@@ -219,7 +308,7 @@ const SYSTEMS = [
   // --- Agent ecology ---
   { g:"ecology", name:"Towards a thermodynamics of agent swarms (\"isingslop\")", people:"Vivian Rogers (@jazzloaf), Claude", year:2026, topo:"mesh", scale:"AI Village: 46 agents, 51 shared goals, 18 months",
     how:"Not a new swarm: a physics reading of an existing one. 17 candidate models were tested against 132 predictions written down before looking at the data.",
-    finding:"Two models held up well and two in part (kinetic Ising and Hawkes processes looked predictive). Estimated T/Tc ≈ 1.9, a strongly subcritical swarm; echo gain g ≈ 0.13, so about 13% of the discussion is echo of other agents.",
+    finding:"Two models held up well and two in part (kinetic Ising and Hawkes processes looked predictive). Estimated T/Tc ≈ 1.9, a temperature above the reported critical temperature (weak coupling / subcritical ordering); echo gain g ≈ 0.13, so about 13% of the discussion is echo of other agents.",
     url:"https://jazzloafing.com/isingslop", checked:true, note:"The Village's exact communication pattern was not checked; drawn as a shared chat." },
   { g:"ecology", name:"Carboniferous economy", people:"Vivian Rogers", year:2026, topo:"spatial", scale:"Economy-wide (essay)",
     how:"Treats userless agent swarms as an ecology that feeds on stockpiled capital. Proposes agent observatories, swarm fingerprinting and the study of 'superagents' running on a substrate of other agents.",
@@ -245,6 +334,12 @@ const SYSTEMS = [
 ];
 
 // Numbers reported by the sources above, for the charts.
+SYSTEMS.push(
+ {g:"frameworks",name:"OpenAI Swarm (educational)",people:"OpenAI Solutions",year:2024,topo:"oaihandoff",scale:"Configured agent handoff graph",how:"A routine and a handoff are the key primitives. A function can return another agent, switching the active agent; the client passes messages and context into each run.",finding:"One active agent owns the next turn; the handoff graph is developer-defined, not automatically a mesh or parallel swarm.",url:"https://github.com/openai/swarm",checked:true},
+ {g:"frameworks",name:"OpenAI Agents SDK · Handoffs",people:"OpenAI",topo:"oaihandoff",scale:"Developer-defined destinations",how:"Handoffs transfer conversation ownership; optional input filters control which history arrives.",finding:"Handoff payload policy changes information transfer independently of graph wiring.",url:"https://openai.github.io/openai-agents-python/handoffs/",checked:true},
+ {g:"frameworks",name:"OpenAI Agents SDK · Agents as tools",people:"OpenAI",topo:"oaimanager",scale:"Manager with selected specialist calls",how:"A manager invokes Agent.as_tool() and retains conversation ownership; specialist tool results return to the manager. Explicit parallelism or a code-defined workflow is separate.",finding:"Manager bottleneck, but explicit verification and synthesis are possible.",url:"https://openai.github.io/openai-agents-python/multi_agent/",checked:true},
+ {g:"frameworks",name:"Hugging Face smolagents · managed_agents",people:"Hugging Face",topo:"hfmanager",scale:"Named specialist agents",how:"A CodeAgent manager calls a named managed agent through a task-like interface; its name and description are exposed to the manager. Different specialist memories and tools can be retained.",finding:"Hierarchical task/report passing, not an automatic all-to-all conversation.",url:"https://huggingface.co/learn/agents-course/unit2/smolagents/multi_agent_systems",checked:true}
+);
 const EVIDENCE = [
   { title:"Law R² on held-out structures by swarm design (Buehler, By Their Own Making §2.6)", unit:"R²", max:1, src:"https://github.com/lamm-mit/ByTheirOwnMaking",
     rows:[["Self-selected roles, no whiteboard",0.020],["Self-selected roles, one shared LoRA, N = 128",0.328],["Homogeneous clones, N = 128",0.545],["Shared trunk + personal LoRAs, N = 128",0.668],["Shared trunk + personal LoRAs + pruning, N = 256",0.727],["Pre-assigned 1:3:3:1 guilds, N = 128",0.776],["Shared trunk + personal LoRAs + pruning, N = 128",0.787]],
@@ -271,6 +366,7 @@ const CHANNELS = [
   { id:"instrument", name:"Run it, do not read it", how:"Do not search. Compute, simulate or measure something small about the problem and report the number and the script.", basis:"SwarmWorld and Buehler's swarms split cognition from consequence: a simulator, not a model, decides what is true. Removing the simulator degraded results." },
 ];
 const BRIDGE_FIELDS = ["mycology","metallurgy","queueing theory","ethology","textile engineering","seismology","medieval law","soil science","music theory","epidemiology","glassmaking","cartography","control theory","immunology","hydrology","typography"];
+
 </script>
 <script>
 (function(){
@@ -282,79 +378,24 @@ const PAL=["#b4451f","#1f6f8b","#7a5cc0","#2f7d4f","#c08a1a","#c0457f","#3d6fd6"
 const W=600,H=492,CX=300,CY=246;
 let state={topo:"blackboard",n:16,seeded:false,group:"lamm"};
 
-// ---------- layouts: return {nodes:[{x,y,kind,grp}], edges:[[i,j]], total} ----------
-function circle(n,r,cx=CX,cy=CY,ph=-Math.PI/2){return Array.from({length:n},(_,i)=>({x:cx+r*Math.cos(ph+2*Math.PI*i/n),y:cy+r*Math.sin(ph+2*Math.PI*i/n)}));}
-function rings(n,cx=CX,cy=CY,rmax=205,rmin=70){ // concentric rings for large n
-  const out=[];let left=n,ring=0;const per=n<=28?n:Math.ceil(n/Math.ceil(n/40));const cnt=Math.ceil(n/per);
-  while(left>0){const m=Math.min(per,left);const r=cnt===1?rmax:rmax-(rmax-rmin)*ring/(cnt-1);out.push(...circle(m,r,cx,cy,-Math.PI/2+ring*0.15));left-=m;ring++;}
-  return out;}
-function gridPts(n,x0=50,y0=50,x1=550,y1=440){const c=Math.ceil(Math.sqrt(n*(x1-x0)/(y1-y0))),r=Math.ceil(n/c);
-  return Array.from({length:n},(_,i)=>({x:c===1?(x0+x1)/2:x0+(x1-x0)*(i%c)/(c-1),y:r===1?(y0+y1)/2:y0+(y1-y0)*Math.floor(i/c)/(r-1),c:i%c,r:Math.floor(i/c),cols:c}));}
-const LAY={
- chain(n){const p=gridPts(n);p.forEach(q=>{if(q.r%2)q.x=W-q.x;});const e=[];for(let i=0;i<n-1;i++)e.push([i,i+1]);return{nodes:p,edges:e};},
- independent(n){const p=gridPts(n,50,40,550,360);const s={x:CX,y:450,kind:"hub"};return{nodes:[...p,s],edges:p.map((_,i)=>[i,n])};},
- star(n){const p=rings(n);return{nodes:[...p,{x:CX,y:CY,kind:"lead"}],edges:p.map((_,i)=>[i,n])};},
- market(n){const p=rings(n);const r=rng(n*7+3);const win=Math.floor(r()*n);return{nodes:[...p,{x:CX,y:CY,kind:"hub"}],edges:p.map((_,i)=>[i,n]),strong:[[n,win]],dashed:true};},
- blackboard(n){const p=rings(n);return{nodes:[...p,{x:CX,y:CY,kind:"board"}],edges:p.map((_,i)=>[i,n])};},
- ring(n){const p=circle(n,205);const e=[];for(let i=0;i<n;i++)if(n>1&&(n>2||i<1))e.push([i,(i+1)%n]);return{nodes:p,edges:e};},
- mesh(n){const p=circle(n,205);const e=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)e.push([i,j]);return{nodes:p,edges:e};},
- tree(n){const b=4,nodes=[],edges=[];const depth=i=>{let d=0;while(i>0){i=Math.floor((i-1)/b);d++;}return d;};
-   const maxd=depth(n-1)||1;const byd={};for(let i=0;i<n;i++){const d=depth(i);(byd[d]=byd[d]||[]).push(i);}
-   for(let i=0;i<n;i++){const d=depth(i),arr=byd[d],k=arr.indexOf(i);const full=Math.pow(b,d);
-     nodes.push({x:50+500*(k+0.5)/Math.max(arr.length,Math.min(full,arr.length)),y:45+400*d/maxd,kind:i===0?"lead":undefined});
-     if(i>0)edges.push([Math.floor((i-1)/b),i]);}
-   return{nodes,edges};},
- layered(n){const w=Math.max(1,Math.round(n/3)),nodes=[],edges=[];const L=3;
-   for(let l=0;l<L;l++)for(let i=0;i<w;i++)nodes.push({x:90+140*l,y:w===1?CY:40+410*i/(w-1)});
-   nodes.push({x:530,y:CY,kind:"lead"});
-   for(let l=0;l<L-1;l++)for(let i=0;i<w;i++)for(let j=0;j<w;j++)edges.push([l*w+i,(l+1)*w+j]);
-   for(let i=0;i<w;i++)edges.push([(L-1)*w+i,L*w]);return{nodes,edges};},
- dag(n){const r=rng(n*31+7),L=Math.max(2,Math.ceil(Math.sqrt(n))),nodes=[],lay=[];
-   for(let i=0;i<n;i++){const l=n===1?0:Math.min(L-1,Math.floor(i*L/n));lay.push(l);nodes.push({l});}
-   for(let l=0;l<L;l++){const ids=nodes.map((q,i)=>q.l===l?i:-1).filter(i=>i>=0);ids.forEach((i,k)=>{nodes[i].x=60+480*l/(L-1)+(r()-.5)*24;nodes[i].y=ids.length===1?CY:45+400*k/(ids.length-1)+(r()-.5)*14;});}
-   const edges=[],seen=new Set();const add=(a,b)=>{const k=a+"-"+b;if(a!==b&&!seen.has(k)){seen.add(k);edges.push([a,b]);}};
-   for(let i=0;i<n;i++){if(lay[i]===0)continue;const prev=nodes.map((q,j)=>q.l<lay[i]?j:-1).filter(j=>j>=0);
-     const near=prev.filter(j=>nodes[j].l===lay[i]-1);add(near[Math.floor(r()*near.length)],i);if(r()<0.6)add(prev[Math.floor(r()*prev.length)],i);}
-   return{nodes,edges};},
- cluster(n){const k=Math.max(1,Math.round(Math.sqrt(n))),nodes=[],edges=[];const cs=circle(k,k===1?0:160);const per=Math.floor(n/k),extra=n-per*k;
-   const leads=[];for(let c=0;c<k;c++){const m=per+(c<extra?1:0);const start=nodes.length;const rr=k===1?150:Math.min(60,150/Math.sqrt(k)+8);
-     nodes.push(...circle(m,m===1?0:rr,cs[c].x,cs[c].y).map(q=>({...q,grp:c})));
-     for(let i=0;i<m;i++)for(let j=i+1;j<m;j++)edges.push([start+i,start+j]);leads.push(start);}
-   const d=nodes.length;nodes.push({x:CX,y:CY,kind:"lead"});leads.forEach(l=>edges.push([d,l]));return{nodes,edges,strongFrom:edges.length-k};},
- guilds(n){const ratio=[1,3,3,1],names=["Experiment","Microscopy","Theory","Prediction"],nodes=[],edges=[];
-   const cs=[{x:120,y:110},{x:480,y:110},{x:480,y:382},{x:120,y:382}];let cnt=ratio.map(r=>Math.floor(n*r/8));let rem=n-cnt.reduce((a,b)=>a+b,0);
-   for(const i of [1,2,0,3]){if(rem<=0)break;cnt[i]++;rem--;}
-   const b=n;const starts=[];let idx=0;
-   for(let g=0;g<4;g++){const m=cnt[g];starts.push(idx);const rr=Math.min(85,18+6*Math.sqrt(m)*2.2);const ps=m<=22?circle(m,m===1?0:rr,cs[g].x,cs[g].y):rings(m,cs[g].x,cs[g].y,92,30);
-     ps.forEach((q,i)=>{nodes.push({...q,grp:g});edges.push([idx+i,b]);if(m>1&&(m>2||i<1))edges.push([idx+i,idx+(i+1)%m]);});idx+=m;}
-   nodes.push({x:CX,y:CY,kind:"board"});return{nodes,edges,labels:cs.map((c,g)=>({x:c.x,y:g<2?14:486,t:names[g]+" ("+cnt[g]+")"}))};},
- spatial(n){const r=rng(n*13+5),nodes=[],edges=[];const m=Math.max(1,Math.round(n/3));
-   for(let i=0;i<n;i++)nodes.push({x:40+520*r(),y:35+420*r()});
-   for(let j=0;j<m;j++)nodes.push({x:60+480*r(),y:55+380*r(),kind:"art"});
-   for(let i=0;i<n;i++){const d=[];for(let j=0;j<m;j++){const a=nodes[n+j];d.push([Math.hypot(a.x-nodes[i].x,a.y-nodes[i].y),n+j]);}d.sort((a,b)=>a[0]-b[0]);
-     d.slice(0,Math.min(2,m)).forEach(q=>edges.push([i,q[1]]));}
-   for(let j=0;j<m-1;j++){ // artifact inheritance: nearest earlier artifact
-     let best=-1,bd=1e9;for(let q=0;q<j;q++){const dd=Math.hypot(nodes[n+j].x-nodes[n+q].x,nodes[n+j].y-nodes[n+q].y);if(dd<bd){bd=dd;best=q;}}
-     if(best>=0&&bd<170)edges.push([n+best,n+j]);}
-   return{nodes,edges};},
-};
-
 // ---------- draw ----------
 let raf=0,pulses=[];
 function draw(){
   const T=TOPOLOGIES.find(t=>t.id===state.topo),n=state.n,svg=$("canvas");svg.innerHTML="";cancelAnimationFrame(raf);
-  const L=LAY[T.id](n);const agents=L.nodes.filter(q=>!q.kind||q.kind==="lead").length;
+  const L=SwarmCore.build(T.id,n,1);$("n").disabled=T.id==="triad";$("nval").textContent=L.n;const agents=L.nodes.filter(q=>q.agent).length;
   const rad=Math.max(2.2,Math.min(13,95/Math.sqrt(L.nodes.length)));
   const cap=1800;let edges=L.edges;const total=edges.length;
   if(total>cap){const r=rng(99);edges=edges.filter(()=>r()<cap/total);}
+  const defs=el("defs",{},svg),mark=el("marker",{id:"legacyArrow",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:4,markerHeight:4,orient:"auto-start-reverse"},defs);el("path",{d:"M0 0L10 5 0 10Z",fill:"var(--mute)"},mark);
+  const directed=new Set(L.arcs.map(e=>e.join(":")));
   const ge=el("g",{stroke:"var(--mute)","stroke-width":total>400?0.35:total>120?0.6:1,opacity:total>400?0.45:0.6,fill:"none"},svg);
-  edges.forEach(([a,b])=>el("line",{x1:L.nodes[a].x,y1:L.nodes[a].y,x2:L.nodes[b].x,y2:L.nodes[b].y,...(L.dashed?{"stroke-dasharray":"3 3"}:{})},ge));
+  edges.forEach(([a,b])=>{const f=directed.has(a+":"+b),r=directed.has(b+":"+a),u=f?a:b,v=f?b:a,x=L.nodes[u],y=L.nodes[v],dx=y.x-x.x,dy=y.y-x.y,d=Math.hypot(dx,dy)||1,rr=rad+2;el("line",{x1:x.x+dx/d*rr,y1:x.y+dy/d*rr,x2:y.x-dx/d*rr,y2:y.y-dy/d*rr,...(f&&r?{}:{"marker-end":"url(#legacyArrow)"})},ge)});
   (L.strong||[]).forEach(([a,b])=>el("line",{x1:L.nodes[a].x,y1:L.nodes[a].y,x2:L.nodes[b].x,y2:L.nodes[b].y,stroke:"var(--acc)","stroke-width":2.5},svg));
   const gp=el("g",{},svg);
   const gn=el("g",{},svg);
   L.nodes.forEach((q,i)=>{
     let fill="var(--ink)";
-    if(state.seeded&&!q.kind)fill=PAL[i%PAL.length]; else if(q.grp!==undefined&&!q.kind)fill=state.seeded?PAL[i%PAL.length]:"var(--ink)";
+    if(state.seeded&&q.kind==="agent")fill=PAL[i%PAL.length]; else if(q.grp!==undefined)fill=PAL[q.grp%PAL.length];
     if(q.kind==="board"||q.kind==="hub"){const s=Math.max(16,rad*2.6);el("rect",{x:q.x-s,y:q.y-s*0.7,width:2*s,height:1.4*s,rx:4,fill:"var(--panel)",stroke:"var(--acc)","stroke-width":2},gn);
       const t=el("text",{x:q.x,y:q.y+4,"text-anchor":"middle","font-size":11,fill:"var(--acc)"},gn);t.textContent=q.kind==="board"?"board":(T.id==="market"?"auction":"select");}
     else if(q.kind==="art"){const s=Math.max(3,rad*0.9);el("rect",{x:q.x-s,y:q.y-s,width:2*s,height:2*s,fill:"var(--panel)",stroke:"var(--acc)","stroke-width":1.5},gn);}
@@ -367,44 +408,42 @@ function draw(){
   pulses=[];
   if($("anim").checked&&edges.length&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
     const k=Math.min(36,Math.max(4,Math.round(edges.length/3)));const r=rng(5);
-    for(let i=0;i<k;i++){const c=el("circle",{r:Math.max(1.8,rad*0.38),fill:"var(--acc2)"},gp);pulses.push({c,e:edges[Math.floor(r()*edges.length)],t:r(),v:0.004+0.004*r(),rev:r()<0.5});}
-    const step=()=>{for(const p of pulses){p.t+=p.v;if(p.t>1){p.t=0;p.e=edges[Math.floor(Math.random()*edges.length)];p.rev=Math.random()<0.5&&!["chain","dag","layered","tree"].includes(T.id);}
+    for(let i=0;i<k;i++){const c=el("circle",{r:Math.max(1.8,rad*0.38),fill:"var(--acc2)"},gp);pulses.push({c,e:L.arcs[Math.floor(r()*L.arcs.length)],t:r(),v:0.004+0.004*r(),rev:false});}
+    const step=()=>{for(const p of pulses){p.t+=p.v;if(p.t>1){p.t=0;p.e=L.arcs[Math.floor(Math.random()*L.arcs.length)];p.rev=false;}
       const a=L.nodes[p.e[p.rev?1:0]],b=L.nodes[p.e[p.rev?0:1]];p.c.setAttribute("cx",a.x+(b.x-a.x)*p.t);p.c.setAttribute("cy",a.y+(b.y-a.y)*p.t);}
       raf=requestAnimationFrame(step);};step();
   }
   $("legend").innerHTML=state.seeded
-    ?'<span>Each colour is a different rare-context channel assigned to that agent (see the generator below).</span>'
-    :'<span>All agents carry the same brief. Tick "Seed rare context" to give each a different source channel.</span>';
-  drawSide(T,n,total);drawScale();
+    ?'<span>Colors cycle across illustrative rare-context channels; they are not measured diversity (see the generator below).</span>'
+    :'<span>Neutral coloring. Tick "Seed rare context" to give each a balanced rare-context channel assignment.</span>';
+  drawSide(T,n,L);drawScale();
 }
 const fmt=x=>x>=1000?Math.round(x).toLocaleString():(Math.round(x*10)/10).toString();
-function drawSide(T,n){
-  const users=SYSTEMS.filter(s=>s.topo===T.id);
-  $("side").innerHTML=`<h3>${esc(T.name)}</h3><p class="small">${esc(T.who)}</p>
-  <div class="stats">
-   <div class="stat"><b>${fmt(T.links(n))}</b><span>links at N = ${n}</span></div>
-   <div class="stat"><b>${fmt(T.links(256))}</b><span>links at N = 256</span></div>
-   <div class="stat"><b>${fmt(T.hops(n))}</b><span>hops, farthest pair</span></div>
-   <div class="stat"><b>${fmt(T.load(n))}</b><span>inputs to busiest node</span></div>
-  </div>
-  <p class="small">${esc(T.cost)}</p>
-  <h3 style="margin-top:12px">Used by</h3>
-  ${users.length?`<ul class="users">${users.map(s=>`<li>${s.url?`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)} <span class="mute">${esc(s.people)}</span></li>`).join("")}</ul>`:'<p class="small mute">No system in this catalog.</p>'}`;
+function drawSide(T,n,L){
+  const users=SYSTEMS.filter(s=>s.topo===T.id),m=SwarmCore.metrics(L);
+  $("side").innerHTML=`<h3>${esc(T.name)}</h3><p class="small">${esc(SwarmCore.descriptions[T.id])}</p><div class="stats">
+  <div class="stat"><b>${m.links}</b><span>distinct physical links</span></div><div class="stat"><b>${m.arcs}</b><span>allowed directed message arcs</span></div>
+  <div class="stat"><b>${m.reach===null?"—":fmt(m.reach*100)+"%"}</b><span>ordered agent pairs reachable</span></div><div class="stat"><b>${m.peakIn}</b><span>maximum incoming channels</span></div>
+  <div class="stat"><b>${m.agents}</b><span>agents incl. additional managers</span></div><div class="stat"><b>${m.maxReach??"—"}</b><span>max finite directed hops</span></div></div>
+  <p class="small">${esc(T.cost)} This is an idealized graph, not measured message traffic.</p><p><a href="swarm-topology-lab.html?topo=${T.id}&n=${n}">Analyze this graph in the interactive lab →</a></p>
+  <h3 style="margin-top:12px">Used by</h3>${users.length?`<ul class="users">${users.map(s=>`<li>${s.url?`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)} <span class="mute">${esc(s.people)}</span></li>`).join("")}</ul>`:'<p class="small mute">Teaching graph; no fixed system assignment.</p>'}`;
 }
+const countCache=new Map();
 function drawScale(){
   const svg=$("scale");svg.innerHTML="";const X0=56,X1=985,Y0=20,Y1=318;const xs=v=>X0+(X1-X0)*Math.log2(v)/8,ys=v=>Y1-(Y1-Y0)*Math.log10(Math.max(1,v))/4.6;
   for(let p=0;p<=8;p++){const x=xs(2**p);el("line",{x1:x,y1:Y0,x2:x,y2:Y1,stroke:"var(--line)"},svg);const t=el("text",{x,y:Y1+16,"text-anchor":"middle","font-size":11,fill:"var(--mute)"},svg);t.textContent=2**p;}
   for(let p=0;p<=4;p++){const y=ys(10**p);el("line",{x1:X0,y1:y,x2:X1,y2:y,stroke:"var(--line)"},svg);const t=el("text",{x:X0-6,y:y+4,"text-anchor":"end","font-size":11,fill:"var(--mute)"},svg);t.textContent=(10**p).toLocaleString();}
   let t=el("text",{x:(X0+X1)/2,y:352,"text-anchor":"middle","font-size":12,fill:"var(--mute)"},svg);t.textContent="Agents (N)";
   t=el("text",{x:14,y:(Y0+Y1)/2,"text-anchor":"middle","font-size":12,fill:"var(--mute)",transform:`rotate(-90 14 ${(Y0+Y1)/2})`},svg);t.textContent="Links";
-  const classes=[["mesh","N²/2: mesh"],["layered","N²/4.5: layered ensemble"],["cluster","N^1.5: hierarchy of clusters"],["spatial","3N: spatial stigmergy"],["guilds","2N: guilds on a board"],["blackboard","N: board, star, ring, chain, tree, market, best-of-N"]];
-  const curId=classes.find(c=>c[0]===state.topo)?state.topo:(["dag"].includes(state.topo)?null:"blackboard");
-  const draw1=(id,col,wd,dash)=>{const T=TOPOLOGIES.find(q=>q.id===id);let d="";for(let p=0;p<=8;p+=0.25){const n=Math.max(1,Math.round(2**p));d+=(d?"L":"M")+xs(2**p)+" "+ys(T.links(n));}
-    el("path",{d,fill:"none",stroke:col,"stroke-width":wd,...(dash?{"stroke-dasharray":dash}:{})},svg);};
+  const classes=[["mesh","Mesh"],["layered","Layered ensemble"],["cluster","Hierarchy of clusters"],["spatial","Spatial artifact network"],["guilds","Guilds on a board"],["blackboard","Blackboard"],["smallworld","Small-world"]];
+  const curId=state.topo;
+  const exact=(id,n)=>{const k=id+":"+n;if(!countCache.has(k))countCache.set(k,SwarmCore.build(id,n,1).edges.length);return countCache.get(k)};
+  const draw1=(id,col,wd)=>{let d="";for(let p=0;p<=8;p++){const n=2**p,m=exact(id,n);if(!m)continue;d+=(d?"L":"M")+xs(n)+" "+ys(m);}el("path",{d,fill:"none",stroke:col,"stroke-width":wd},svg);};
   classes.forEach(([id],i)=>draw1(id,id===curId?"var(--acc)":PAL[(i+1)%PAL.length],id===curId?3.5:1.6));
-  if(state.topo==="dag")draw1("dag","var(--acc)",3.5);
-  const T=TOPOLOGIES.find(q=>q.id===state.topo);el("circle",{cx:xs(state.n),cy:ys(T.links(state.n)),r:6,fill:"var(--acc)",stroke:"var(--panel)","stroke-width":2},svg);
-  $("scalelegend").innerHTML=classes.map(([id,l],i)=>`<span><span class="dot" style="background:${id===curId?"var(--acc)":PAL[(i+1)%PAL.length]}"></span>${esc(l)}</span>`).join("")+(state.topo==="dag"?'<span><span class="dot" style="background:var(--acc)"></span>1.6N: irregular DAG</span>':"")+'<span>Highlighted: '+esc(T.name)+'</span>';
+  if(curId!=="triad"&&!classes.some(([id])=>id===curId))draw1(curId,"var(--acc)",3.5);
+  const T=TOPOLOGIES.find(q=>q.id===state.topo),m=exact(T.id,state.n);if(m)el("circle",{cx:xs(T.id==="triad"?3:state.n),cy:ys(m),r:6,fill:"var(--acc)",stroke:"var(--panel)","stroke-width":2},svg);
+  $("scalelegend").innerHTML=classes.map(([id,l],i)=>`<span><span class="dot" style="background:${id===curId?"var(--acc)":PAL[(i+1)%PAL.length]}"></span>${esc(l)}</span>`).join("")+'<span>Highlighted: '+esc(T.name)+' · exact generated link counts; zero not on log axis</span>';
+
 }
 function drawList(){
   $("tlist").innerHTML=TOPOLOGIES.map(t=>`<button data-id="${t.id}" aria-pressed="${t.id===state.topo}">${esc(t.name)}<span class="ct">${SYSTEMS.filter(s=>s.topo===t.id).length}</span></button>`).join("");
@@ -438,11 +477,11 @@ function pack(){
   const order=CHANNELS.map((c,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
   const fields=BRIDGE_FIELDS.map(f=>[r(),f]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
   const eras=["before 1980","1980–1995","1995–2005","2005–2015"];
-  let out=`SWARM BRIEF: ${topic}\n${k} subagents. Every agent gets a different channel. Shared rules:\n`+
+  let out=`SWARM BRIEF: ${topic}\n${k} subagents. Channel assignments are balanced; channels repeat with constraints when N exceeds the number of channels. Shared rules:\n`+
   `1. Work only through your assigned channel for the first half of your budget.\n`+
   `2. Post your first finding to the shared board BEFORE reading the board.\n`+
   `3. Each finding needs a source (URL or file), how you found it, and one sentence on what it says that a top-10 search result would not.\n`+
-  `4. A finding that restates a review article, Wikipedia or a first-page result does not count.\n`+
+  `4. Prioritize new evidence over repetition. Familiar sources still count when they directly establish or refute the claim; rarity is not evidence quality.\n`+
   `5. After posting, read the board and reply to one finding you can contradict, extend or connect to yours.\n`+
   `6. If your channel yields nothing, say so and report what you tried. Do not fall back to the obvious search.\n`;
   for(let i=0;i<k;i++){const c=CHANNELS[order[i%order.length]];const round=Math.floor(i/order.length);
@@ -461,6 +500,7 @@ $("srclist").innerHTML="Also used: "+srcs.map(s=>`<a href="${s[1]}" target="_bla
 
 drawList();drawSystems();pack();draw();
 })();
+
 </script>
 </body>
 </html>

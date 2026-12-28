@@ -1,7 +1,15 @@
-"""Bundle index.html + data.js + app.js into one self-contained file."""
-import pathlib
-d = pathlib.Path(__file__).parent
-h = (d / "index.html").read_text()
-for f in ("data.js", "app.js"):
-    h = h.replace(f'<script src="{f}"></script>', "<script>\n" + (d / f).read_text() + "</script>")
-(d / "swarm-topology-atlas.html").write_text(h)
+"""Build both offline HTML editions from their respective source files."""
+from pathlib import Path
+d=Path(__file__).parent
+def bundle(src,out,scripts,css=()):
+    h=(d/src).read_text()
+    for f in css:
+        h=h.replace(f'<link rel="stylesheet" href="{f}">',"<style>\n"+(d/f).read_text()+"\n</style>")
+    for f in scripts:
+        tag=f'<script src="{f}"></script>'
+        assert tag in h, f
+        h=h.replace(tag,"<script>\n"+(d/f).read_text().replace("</script","<\\/script")+"\n</script>")
+    h=h.replace('href="lab.html','href="swarm-topology-lab.html').replace('href="index.html','href="swarm-topology-atlas.html')
+    (d/out).write_text(h)
+bundle("index.html","swarm-topology-atlas.html",["topology-core.js","data.js","app.js"])
+bundle("lab.html","swarm-topology-lab.html",["topology-core.js","lab.js"],["lab.css"])

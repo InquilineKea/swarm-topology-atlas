@@ -59,6 +59,7 @@ input[type=text],input[type=number]{font:inherit;padding:6px 9px;border:1px soli
 pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;font-size:12.5px;max-height:420px;overflow:auto;margin:10px 0 0}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+table{table-layout:auto}td,th{overflow-wrap:anywhere}.panel{min-width:0}.tlist button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}@media(max-width:520px){main{padding:16px 9px 40px}.panel{padding:9px}.grid{gap:8px}.ctl input[type=range]{min-width:0}.bars{grid-template-columns:minmax(90px,1fr) 1fr 42px}.ctl label{max-width:100%;flex-wrap:wrap}.card{min-width:0}table{font-size:11px}td,th{padding:5px 4px}.stat b{font-size:17px}.tlist button{font-size:12px;padding:5px 7px}}
 </style>
 </head>
 <body>
@@ -66,8 +67,9 @@ pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;f
 <h1>Swarm topology atlas</h1>
 <p class="lede">How agent swarms are wired, how each wiring scales with the number of agents, and who uses which: Markus Buehler's lab at MIT, the Swarms framework, and the people studying swarms as ecologies. The last section is a seed-pack generator for giving each subagent rare context so the swarm does not converge on the obvious answer.</p>
 
+<div class="panel" style="margin:18px 0;background:var(--wash);border-left:4px solid var(--acc2)"><h2 style="margin:0 0 8px">New: executable swarm topology laboratory</h2><p>Explore exact wiring, reachability matrices, message-passing protocols, Laplacian spectra, Hodge decomposition, hub removal, directed diffusion and a reproducible rare-context sharing experiment.</p><p><a class="btn" href="lab.html" style="font-size:15px;font-weight:700">Open the interactive laboratory →</a> &nbsp; <a href="lab.html?topo=oaihandoff">OpenAI Swarm</a> · <a href="lab.html?topo=oaimanager">Agents SDK manager</a> · <a href="lab.html?topo=hfmanager">Hugging Face smolagents</a></p></div>
 <h2>Topology explorer</h2>
-<p class="lede">Pick a wiring and drag the agent count. Circles are agents, squares are shared objects (board, world artifacts, selector).</p>
+<p class="lede">Pick a wiring and drag the primary-agent count. Managers can add an agent; shared boards, selectors and world artifacts are non-agent vertices. Single arrows are allowed one-way message arcs; plain links have both directions. Exact values are computed from the displayed graph.</p>
 <div class="grid">
   <div class="panel tlist" id="tlist"></div>
   <div class="panel">
@@ -96,25 +98,25 @@ pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;f
 
 <h2>Seeding entropy</h2>
 <blockquote>To swarm effectively, you must find a way to seed subagents with some notion of "entropy" or "rare context" so they don't just take the mid-tail path and stumble on regurgitated slop, and instead find some novel piece of information (an esoteric PDF).</blockquote>
-<p class="lede">Copies of one model given one prompt run the same search and return the same answer N times. The sources above measure this, and each fix has a counterpart in how you brief a subagent.</p>
+<p class="lede">Copies of one model given one prompt may repeat similar searches and evidence. Actual overlap depends on the search distribution. The sources above measure this, and each fix has a counterpart in how you brief a subagent.</p>
 <div class="panel" style="margin-top:12px">
 <table>
 <tr><th>Observed</th><th>Source</th><th>What to do when briefing subagents</th></tr>
 <tr><td>Homogeneous clones lost diversity as N grew (7.8 → 2.3 effective) and found a worse law than guilds (R² 0.545 vs 0.776 at N = 128).</td><td>Buehler, By Their Own Making</td><td>Never spawn N identical briefs. Give each agent a different source channel, role and starting document.</td></tr>
 <tr><td>With no shared whiteboard, agents found 0 terms.</td><td>Buehler, By Their Own Making</td><td>Diversity alone is not enough: findings must land somewhere other agents can retrieve them.</td></tr>
 <tr><td>Independent agents amplified errors 17.2× and did worse than one agent.</td><td>Kim et al.</td><td>Parallel fan-out needs a check step; do not just concatenate reports.</td></tr>
-<tr><td>About 13% of discussion was echo of other agents; the swarm sat far below criticality (T/Tc ≈ 1.9).</td><td>Rogers, isingslop</td><td>Have agents post a first finding before they read the board, so early posts do not frame everyone.</td></tr>
+<tr><td>About 13% of discussion was echo of other agents; the swarm sat above the reported critical temperature (T/Tc ≈ 1.9; subcritical ordering).</td><td>Rogers, isingslop</td><td>Have agents post a first finding before they read the board, so early posts do not frame everyone.</td></tr>
 <tr><td>64.9% of turns invoked no tool.</td><td>HierarchySwarm</td><td>Require an artifact per turn: a document found, a number computed, with how it was found.</td></tr>
 <tr><td>Shared societies gave broader portfolios; isolated best-of-N stayed competitive for the single best artifact.</td><td>SwarmWorld</td><td>Use a shared swarm when you want coverage, isolated runs when you want one best answer.</td></tr>
-<tr><td>Irregular topologies beat regular ones.</td><td>MacNet</td><td>Break symmetry in the wiring too, not only in the prompts.</td></tr>
+<tr><td>Small-world-like topologies performed better in the MacNet experiments.</td><td>MacNet</td><td>Compare different wiring and prompts under matched budgets; no topology wins every task.</td></tr>
 </table>
 </div>
 
 <h3 style="margin-top:22px">Seed-pack generator</h3>
-<p class="lede">Assigns each subagent a different rare-context channel, drawn from gwern's search tips and Clew's "A secret web", plus rules that follow from the table above. Paste the output into your orchestrator's brief.</p>
+<p class="lede">Distributes subagents across rare-context channels, repeating channels with different constraints when needed, drawn from gwern's search tips and Clew's "A secret web", plus rules that follow from the table above. Paste the output into your orchestrator's brief.</p>
 <div class="panel" style="margin-top:10px">
   <div class="ctl" style="margin-top:0">
-    <label>Topic <input id="topic" type="text" value="scaling laws for multi-agent LLM systems" style="width:min(420px,70vw)"></label>
+    <label>Topic <input id="topic" type="text" value="scaling laws for multi-agent LLM systems" style="width:min(420px,70vw);max-width:100%"></label>
     <label>Subagents <input id="k" type="number" min="1" max="64" value="8" style="width:72px"></label>
     <label>Seed <input id="rs" type="number" value="1" style="width:72px"></label>
     <button class="btn" id="copy">Copy</button>
@@ -126,9 +128,10 @@ pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;f
 </div>
 
 <h2>Sources and limits</h2>
-<p class="small mute">Entries marked "not re-checked" were written from memory. Topology assignments are this page's reading of each system's description; several real systems combine patterns. Link counts and hop counts are properties of the idealized wiring. Buehler's swarm-scaling numbers are single-seed. Checked 2026-12-28.</p>
+<p class="small mute">Entries marked "not re-checked" were written from memory. Topology assignments are this page's reading of each system's description; several real systems combine patterns. Link counts and hop counts are properties of the idealized wiring. Buehler's swarm-scaling numbers are single-seed. Catalog source checks dated 2026-12-28; teaching models are not reproduced experiments.</p>
 <p class="small" id="srclist"></p>
 </main>
+<script src="topology-core.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

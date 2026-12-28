@@ -4,7 +4,7 @@ const TOPOLOGIES = [
   { id:"chain", name:"Chain (sequential)", who:"A → B → C; each agent sees the previous output.",
     links:n=>n-1, hops:n=>n-1, load:n=>1, cost:"Cheapest and most deterministic. Errors pass downstream unchecked; depth grows with N." },
   { id:"independent", name:"Independent (best-of-N)", who:"N isolated agents, same task; a selector keeps the best.",
-    links:n=>n, hops:n=>1, load:n=>n, cost:"Pure ensemble. No correction between agents, so the same mid-tail answer is repeated N times unless agents are seeded differently." },
+    links:n=>n, hops:n=>1, load:n=>n, cost:"Pure ensemble. No direct inter-agent correction; correlated search can cause repeated findings. Diversity is an empirical question." },
   { id:"star", name:"Star (orchestrator–workers)", who:"One lead decomposes, delegates and synthesizes.",
     links:n=>n, hops:n=>2, load:n=>n, cost:"Lead is the bottleneck and the only place results meet. Workers never see each other's work." },
   { id:"tree", name:"Tree (hierarchy)", who:"Director → sub-leads → workers.",
@@ -12,11 +12,11 @@ const TOPOLOGIES = [
   { id:"ring", name:"Ring (circular)", who:"Every agent answers in turn on one shared conversation.",
     links:n=>n, hops:n=>Math.floor(n/2), load:n=>2, cost:"Simple turn-taking. Latency grows linearly; late agents inherit all earlier framing." },
   { id:"mesh", name:"Mesh (group chat / debate)", who:"Everyone can address everyone.",
-    links:n=>n*(n-1)/2, hops:n=>1, load:n=>n-1, cost:"Quadratic links. Fast consensus, which is also fast convergence to the same answer." },
+    links:n=>n*(n-1)/2, hops:n=>1, load:n=>n-1, cost:"Quadratic links. Dense potential communication accelerates some diffusion processes; it does not establish consensus quality." },
   { id:"layered", name:"Layered ensemble (mixture of agents)", who:"Layers of parallel agents; each layer reads the whole previous layer; an aggregator finishes.",
     links:n=>{const w=Math.max(1,Math.round(n/3));return 2*w*w+w;}, hops:n=>4, load:n=>Math.max(1,Math.round(n/3)), cost:"Pays N× tokens for variance reduction. Width squared links between layers." },
   { id:"dag", name:"Irregular DAG (graph workflow)", who:"Directed acyclic graph with fan-out, fan-in and skips.",
-    links:n=>Math.round(1.6*n), hops:n=>Math.max(1,Math.ceil(Math.sqrt(n))), load:n=>4, cost:"Shape is a design lever. In MacNet, irregular topologies outperformed regular ones." },
+    links:n=>Math.round(1.6*n), hops:n=>Math.max(1,Math.ceil(Math.sqrt(n))), load:n=>4, cost:"Shape is a design lever. MacNet reported better performance for small-world-like topologies in its experiments." },
   { id:"market", name:"Market (auction / router)", who:"Agents bid confidence and cost; the best bid executes.",
     links:n=>n+1, hops:n=>2, load:n=>n, cost:"Selection without a boss model's guess. Rewards confident agents, not surprising ones." },
   { id:"cluster", name:"Hierarchy of clusters (hybrid)", who:"A hierarchy routes to clusters; inside a cluster agents talk peer-to-peer.",
@@ -29,11 +29,20 @@ const TOPOLOGIES = [
     links:n=>3*n, hops:n=>Math.max(1,Math.ceil(Math.sqrt(n))), load:n=>6, cost:"Locality limits echo. Reuse begins by observation, not conversation. The world, not a judge, decides what works." },
 ];
 
+TOPOLOGIES.push(...[
+ {id:"smallworld", name:"Small-world rewiring", who:"A ring lattice with seeded shortcuts and a fixed connection budget.", cost:"Compare reachability, clustering and spectral gap against a regular ring lattice."},
+ {id:"triad", name:"Three-agent triangle", who:"Three pairwise links; optional filled face in the Hodge lab.", cost:"Identical pairwise wiring can have a different higher-order cycle structure."},
+ {id:"oaihandoff",name:"OpenAI Swarm · handoffs",who:"A currently active agent transfers control to an allowed specialist.",cost:"One active conversation owner in this illustrative handoff route; not an autonomous peer broadcast."},
+ {id:"oaimanager",name:"OpenAI Agents SDK · agents as tools",who:"A manager invokes specialist agents and consumes returned results.",cost:"The manager remains conversation owner; allowed call/return channels form a star in this example."},
+ {id:"hfmanager",name:"Hugging Face · smolagents",who:"Manager calls named managed_agents as specialist tasks.",cost:"Separate specialist memory and returned reports; no implicit global peer chat."}
+].map(x=>({...x,links:n=>SwarmCore.build(x.id,n).edges.length,hops:n=>SwarmCore.metrics(SwarmCore.build(x.id,n)).maxReach,load:n=>SwarmCore.metrics(SwarmCore.build(x.id,n),false).peakIn})));
+
 const GROUPS = {
   lamm:"Buehler / LAMM (MIT)",
   swarms:"Swarms framework (swarms.world)",
   ecology:"Agent ecology and swarm physics",
   scaling:"Scaling studies and reference systems",
+  frameworks:"OpenAI & Hugging Face · message passing",
 };
 
 const SYSTEMS = [
@@ -87,7 +96,7 @@ const SYSTEMS = [
   // --- Agent ecology ---
   { g:"ecology", name:"Towards a thermodynamics of agent swarms (\"isingslop\")", people:"Vivian Rogers (@jazzloaf), Claude", year:2026, topo:"mesh", scale:"AI Village: 46 agents, 51 shared goals, 18 months",
     how:"Not a new swarm: a physics reading of an existing one. 17 candidate models were tested against 132 predictions written down before looking at the data.",
-    finding:"Two models held up well and two in part (kinetic Ising and Hawkes processes looked predictive). Estimated T/Tc ≈ 1.9, a strongly subcritical swarm; echo gain g ≈ 0.13, so about 13% of the discussion is echo of other agents.",
+    finding:"Two models held up well and two in part (kinetic Ising and Hawkes processes looked predictive). Estimated T/Tc ≈ 1.9, a temperature above the reported critical temperature (weak coupling / subcritical ordering); echo gain g ≈ 0.13, so about 13% of the discussion is echo of other agents.",
     url:"https://jazzloafing.com/isingslop", checked:true, note:"The Village's exact communication pattern was not checked; drawn as a shared chat." },
   { g:"ecology", name:"Carboniferous economy", people:"Vivian Rogers", year:2026, topo:"spatial", scale:"Economy-wide (essay)",
     how:"Treats userless agent swarms as an ecology that feeds on stockpiled capital. Proposes agent observatories, swarm fingerprinting and the study of 'superagents' running on a substrate of other agents.",
@@ -113,6 +122,12 @@ const SYSTEMS = [
 ];
 
 // Numbers reported by the sources above, for the charts.
+SYSTEMS.push(
+ {g:"frameworks",name:"OpenAI Swarm (educational)",people:"OpenAI Solutions",year:2024,topo:"oaihandoff",scale:"Configured agent handoff graph",how:"A routine and a handoff are the key primitives. A function can return another agent, switching the active agent; the client passes messages and context into each run.",finding:"One active agent owns the next turn; the handoff graph is developer-defined, not automatically a mesh or parallel swarm.",url:"https://github.com/openai/swarm",checked:true},
+ {g:"frameworks",name:"OpenAI Agents SDK · Handoffs",people:"OpenAI",topo:"oaihandoff",scale:"Developer-defined destinations",how:"Handoffs transfer conversation ownership; optional input filters control which history arrives.",finding:"Handoff payload policy changes information transfer independently of graph wiring.",url:"https://openai.github.io/openai-agents-python/handoffs/",checked:true},
+ {g:"frameworks",name:"OpenAI Agents SDK · Agents as tools",people:"OpenAI",topo:"oaimanager",scale:"Manager with selected specialist calls",how:"A manager invokes Agent.as_tool() and retains conversation ownership; specialist tool results return to the manager. Explicit parallelism or a code-defined workflow is separate.",finding:"Manager bottleneck, but explicit verification and synthesis are possible.",url:"https://openai.github.io/openai-agents-python/multi_agent/",checked:true},
+ {g:"frameworks",name:"Hugging Face smolagents · managed_agents",people:"Hugging Face",topo:"hfmanager",scale:"Named specialist agents",how:"A CodeAgent manager calls a named managed agent through a task-like interface; its name and description are exposed to the manager. Different specialist memories and tools can be retained.",finding:"Hierarchical task/report passing, not an automatic all-to-all conversation.",url:"https://huggingface.co/learn/agents-course/unit2/smolagents/multi_agent_systems",checked:true}
+);
 const EVIDENCE = [
   { title:"Law R² on held-out structures by swarm design (Buehler, By Their Own Making §2.6)", unit:"R²", max:1, src:"https://github.com/lamm-mit/ByTheirOwnMaking",
     rows:[["Self-selected roles, no whiteboard",0.020],["Self-selected roles, one shared LoRA, N = 128",0.328],["Homogeneous clones, N = 128",0.545],["Shared trunk + personal LoRAs, N = 128",0.668],["Shared trunk + personal LoRAs + pruning, N = 256",0.727],["Pre-assigned 1:3:3:1 guilds, N = 128",0.776],["Shared trunk + personal LoRAs + pruning, N = 128",0.787]],
