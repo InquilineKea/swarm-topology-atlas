@@ -51,7 +51,7 @@ function run(o={}){
    snapshot(t);
  }
  const last=frames.at(-1),total=tasks.length*c.files,verified=last.counts.verified*c.files;
- return {schema:'swarm-harness/v1',config:c,groups,tasks:tasks.map(({draws,...t})=>t),events,frames,summary:{ticks:last.t,total,verified,spawned:seq,retired:workers.filter(w=>w.state==='retired').length,activeTicks,bootTicks,idleTicks,rejected,manualGate:!!(c.gate&&approved),published:done,unverified:total-verified,peak:Math.max(...frames.map(f=>f.agents.length))}};
+ return {schema:'swarm-harness/v1',config:c,groups,tasks:tasks.map(({draws,...t})=>t),events,frames,summary:{ticks:last.t,total,verified,spawned:seq,retired:workers.filter(w=>w.state==='retired').length,activeTicks,bootTicks,idleTicks,rejected,manualGate:!!(c.gate&&approved),published:done,unverified:total-verified,peak:Math.max(...frames.map(f=>f.agents.length)),maxReviewQueue:Math.max(...frames.map(f=>f.reviewQueue)),reviewWaitTicks:frames.slice(0,-1).reduce((a,f)=>a+f.reviewQueue,0)}};
 }
 function compare(o){return ['ephemeral','pool'].map(policy=>run({...o,policy}));}
 return {groups,run,compare};
