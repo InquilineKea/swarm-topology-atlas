@@ -62,3 +62,18 @@ are computed; these are model quantities, not measured LLM dynamics.
 No external requests, real agent invocation, secrets, or private notebook
 contents are included. Tests check race/lease semantics, matched workloads,
 resource conservation, deadlock, Hodge and numerical operator identities.
+
+## Control and resilience atlas
+
+`control.html` (offline `swarm-control-lab.html`) adds actual admission control
+and three nonpreemptive schedulers to the discrete orchestration engine. FIFO,
+shortest-job-first (known synthetic job lengths), verifier-first, and round
+robin are tested on identical seeds. Compare a 288-mission arrival × quantum
+sweep and 160-mission admission cap × scheduler sweep; Pareto nondominance
+uses verified coverage, CPU ticks and finite-deadline penalized latency.
+No unadmitted job is dropped from the denominator. Node-by-node outages are
+paired against an unperturbed baseline. The response matrix is discrete
+one-sided sensitivity per unit change, not a differential Hessian. A separate
+finite Fourier transform of the assumed linear propagation operator's impulse
+history depicts forcing-frequency response without claiming physical resonance.
+All summaries are downloadable as JSON.

@@ -9,4 +9,4 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/*.cjs
-      - run: python3 build.py && git diff --exit-code -- swarm-topology-atlas.html swarm-topology-lab.html swarm-como-lab.html swarm-orchestration-lab.html
+      - run: python3 build.py && git diff --exit-code -- swarm-topology-atlas.html swarm-topology-lab.html swarm-como-lab.html swarm-orchestration-lab.html swarm-control-lab.html

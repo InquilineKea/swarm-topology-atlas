@@ -2,14 +2,14 @@
 (function(root,factory){const api=factory(typeof module!=="undefined"&&module.exports?require("./topology-core.js"):root.SwarmCore);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Orchestration=api})(globalThis,function(G){
 "use strict";
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
-const defaults={topology:"star",n:6,seed:17,jobs:8,arrival:3,work:5,quantum:2,switchCost:1,bandwidth:2,latency:1,policy:"unsafe",placement:"central",workflow:"parallel",fault:"none",faultAt:15,faultLength:20,horizon:160};
+const defaults={topology:"star",n:6,seed:17,jobs:8,arrival:3,work:5,quantum:2,switchCost:1,bandwidth:2,latency:1,policy:"unsafe",placement:"central",workflow:"parallel",scheduler:"rr",admission:0,fault:"none",faultAt:15,faultLength:20,horizon:160};
 const policies={unsafe:"Snapshot overwrite",cas:"Compare-and-swap + retry",merge:"Idempotent set union",serial:"Serialized lease"};
 const kinds=["star","mesh","ring","tree","cluster","smallworld"];
 const stages=["Fetch evidence","Test hypothesis","Independent review","Cross-check"];
-function setup(o){const c={...defaults,...o};for(const[k,a,b]of [["n",3,16],["jobs",1,24],["arrival",1,20],["work",1,16],["quantum",1,16],["switchCost",0,8],["bandwidth",1,12],["latency",1,5],["horizon",20,400],["faultAt",0,400],["faultLength",0,160]])c[k]=Math.max(a,Math.min(b,Math.round(Number(c[k])||0)));if(!kinds.includes(c.topology)||!policies[c.policy]||!["parallel","two-wave","serial"].includes(c.workflow))throw Error("Invalid topology or policy");let g=G.build(c.topology,["star","cluster"].includes(c.topology)?c.n-1:c.n,c.seed,.25);return {c,g}}
+function setup(o){const c={...defaults,...o};for(const[k,a,b]of [["n",3,16],["jobs",1,24],["arrival",1,20],["work",1,16],["quantum",1,16],["switchCost",0,8],["bandwidth",1,12],["latency",1,5],["admission",0,24],["horizon",20,400],["faultAt",0,400],["faultLength",0,160]])c[k]=Math.max(a,Math.min(b,Math.round(Number(c[k])||0)));if(!kinds.includes(c.topology)||!policies[c.policy]||!["parallel","two-wave","serial"].includes(c.workflow)||!["rr","fifo","sjf","verify"].includes(c.scheduler))throw Error("Invalid topology or policy");let g=G.build(c.topology,["star","cluster"].includes(c.topology)?c.n-1:c.n,c.seed,.25);return {c,g}}
 function simulate(opts={},trace=true){
  const {c,g}=setup(opts),n=g.nodes.length,random=G.rng(c.seed),adj=G.adjacency(g),degrees=G.metrics(g,false).degree,hub=degrees.indexOf(Math.max(...degrees)),root=g.nodes.find(x=>x.kind==="lead")?.id??hub,workers=g.nodes.filter(x=>x.agent&&x.id!==root).map(x=>x.id);if(!workers.length)workers.push(root);
- const jobs=Array.from({length:c.jobs},(_,j)=>({id:j,home:c.placement==="sharded"?j%n:root,ver:0,bits:0,done:0,started:0,owner:null,wait:[],released:false,verified:false,published:false,finish:null}));
+ const jobs=Array.from({length:c.jobs},(_,j)=>({id:j,home:c.placement==="sharded"?j%n:root,ver:0,bits:0,done:0,started:0,owner:null,wait:[],released:false,verified:false,published:false,finish:null,admitted:null}));
  const tasks=jobs.flatMap(j=>Array.from({length:4},(_,b)=>({id:j.id*5+b,job:j.id,branch:b,agent:workers[(j.id*3+b)%workers.length],duration:c.work+Math.floor(random()*3),remaining:0,state:"future",attempt:0,snap:null})).concat([{id:j.id*5+4,job:j.id,branch:4,agent:workers[(j.id+4)%workers.length],duration:2,remaining:0,state:"future",attempt:0,snap:null}]));
  const cpus=Array.from({length:n},()=>({q:[],active:null,slice:0,over:0,last:null})),packets=[],history=[],events=[],flow=Object.fromEntries(g.arcs.map(([a,b])=>[a+":"+b,0])),counts={reads:0,writes:0,stale:0,lost:0,retries:0,updates:0,switches:0,overhead:0,cpu:0,waste:0,hops:0,messages:0,published:0,invalid:0,verified:0,waitTicks:0,leaseBlocks:0},pulseList=opts.pulses||[];
  let t=0,mid=0,down=new Set(),distance=null,activity=[],switchBy=Array(n).fill(0);
@@ -38,20 +38,23 @@ function simulate(opts={},trace=true){
  }
  for(t=0;t<=c.horizon;t++){
   activity=[];let cpuTick=Array(n).fill("idle"),prior=down;down=new Set();if(c.fault!=="none"&&t>=c.faultAt&&t<c.faultAt+c.faultLength)down.add(c.fault==="hub"?hub:workers[0]);for(const p of pulseList)if(t>=p.start&&t<p.start+p.length)down.add(p.node??hub);if([...down].join()!==[...prior].join()||!distance){distance=routes();if(t)log("fault",null,down.size?"Unavailable: "+[...down].map(i=>g.nodes[i].label).join(", "):"Connectivity restored")}
-  for(let j of jobs)if(t===j.id*c.arrival)advance(j);
+  let activeJobs=jobs.filter(j=>j.admitted!==null&&!j.published).length;
+  for(let j of jobs)if(j.id*c.arrival<=t&&j.admitted===null&&(!c.admission||activeJobs<c.admission)){j.admitted=t;activeJobs++;log("admit",null,"Admitted job "+(j.id+1));advance(j)}
   // Packets can traverse one hop per link latency, with finite per-node outgoing service budget.
   const quota=Array(n).fill(c.bandwidth);
   for(let k=0;k<packets.length;){let p=packets[k];if(p.ready>t){k++;continue}let next=route(p.at,p.dest);if(next<0){counts.waitTicks++;k++;continue}if(p.at===p.dest){packets.splice(k,1);deliver(p);continue}if(quota[p.at]<=0){counts.waitTicks++;k++;continue}quota[p.at]--;flow[p.at+":"+next]++;counts.hops++;activity.push([p.at,next,p.type,p.task.id]);p.at=next;p.ready=t+c.latency;k++}
-  for(let a=0;a<n;a++){let cpu=cpus[a];if(down.has(a)){cpuTick[a]="down";continue}if(!cpu.active&&cpu.q.length){let next=cpu.q.shift();cpu.active=next;cpu.slice=0;next.state="running";if(cpu.last!==null&&cpu.last!==next.id){counts.switches++;switchBy[a]++;cpu.over=c.switchCost;log("switch",next,"Context switch; "+c.switchCost+" overhead ticks",a,a)}cpu.last=next.id}
+  for(let a=0;a<n;a++){let cpu=cpus[a];if(down.has(a)){cpuTick[a]="down";continue}if(!cpu.active&&cpu.q.length){let ix=0;if(c.scheduler==="sjf")for(let i=1;i<cpu.q.length;i++){if(cpu.q[i].remaining<cpu.q[ix].remaining)ix=i}
+   if(c.scheduler==="verify"){let v=cpu.q.findIndex(x=>x.branch===4);if(v>=0)ix=v}
+   let next=cpu.q.splice(ix,1)[0];cpu.active=next;cpu.slice=0;next.state="running";if(cpu.last!==null&&cpu.last!==next.id){counts.switches++;switchBy[a]++;cpu.over=c.switchCost;log("switch",next,"Context switch; "+c.switchCost+" overhead ticks",a,a)}cpu.last=next.id}
    if(!cpu.active)continue;
    if(cpu.over>0){cpuTick[a]="switch";cpu.over--;counts.overhead++;continue}
    let task=cpu.active;cpuTick[a]=task.branch===4?"verify":"work";task.remaining--;cpu.slice++;counts.cpu++;
    if(task.remaining===0){task.state="sending";send(task.branch===4?"publish":"commit",task,a,jobs[task.job].home,task.snap);cpu.active=null}
-   else if(cpu.slice>=c.quantum&&cpu.q.length){task.state="ready";cpu.q.push(task);cpu.active=null}
+   else if(c.scheduler==="rr"&&cpu.slice>=c.quantum&&cpu.q.length){task.state="ready";cpu.q.push(task);cpu.active=null}
   }
-  if(trace)history.push({t,cpuTick,down:[...down],activity,packets:packets.length,queues:cpus.map(x=>x.q.length+(x.active?1:0)),running:cpus.map(x=>x.active?{id:x.active.id,remaining:x.active.remaining,over:x.over}:null),jobs:jobs.map(x=>({bits:x.bits,done:x.done,published:x.published,verified:x.verified,ver:x.ver,lease:x.owner})),counts:{...counts}});
+  if(trace)history.push({t,admissionBacklog:jobs.filter(j=>j.id*c.arrival<=t&&j.admitted===null).length,activeJobs:jobs.filter(j=>j.admitted!==null&&!j.published).length,cpuTick,down:[...down],activity,packets:packets.length,queues:cpus.map(x=>x.q.length+(x.active?1:0)),running:cpus.map(x=>x.active?{id:x.active.id,remaining:x.active.remaining,over:x.over}:null),jobs:jobs.map(x=>({bits:x.bits,admitted:x.admitted,done:x.done,published:x.published,verified:x.verified,ver:x.ver,lease:x.owner})),counts:{...counts}});
  }
- const finish=jobs.filter(j=>j.verified).map(j=>j.finish-j.id*c.arrival),summary={...counts,completion:counts.verified/c.jobs,invalidRate:counts.invalid/c.jobs,latency:finish.length?avg(finish):null,thrash:counts.cpu+counts.overhead?(counts.overhead+counts.waste)/(counts.cpu+counts.overhead):0,unfinished:c.jobs-counts.published,wire:counts.hops,finalBits:jobs.map(j=>j.bits),peakQueue:trace?Math.max(...history.map(h=>h.queues.reduce((a,b)=>a+b,0)+h.packets)):null};
+ const finish=jobs.filter(j=>j.verified).map(j=>j.finish-j.id*c.arrival),ordered=finish.slice().sort((a,b)=>a-b),offered=jobs.filter(j=>j.id*c.arrival<=c.horizon),admitted=offered.filter(j=>j.admitted!==null),deadlinePenalty=avg(offered.map(j=>j.verified?j.finish-j.id*c.arrival:c.horizon-j.id*c.arrival+1)),summary={...counts,offered:offered.length,admitted:admitted.length,admissionBacklog:offered.length-admitted.length,deadlinePenalty,p90Latency:ordered.length?ordered[Math.ceil(.9*ordered.length)-1]:null,cpuPerVerified:counts.verified?(counts.cpu+counts.overhead)/counts.verified:null,completion:counts.verified/c.jobs,invalidRate:counts.invalid/c.jobs,latency:finish.length?avg(finish):null,thrash:counts.cpu+counts.overhead?(counts.overhead+counts.waste)/(counts.cpu+counts.overhead):0,unfinished:c.jobs-counts.published,wire:counts.hops,finalBits:jobs.map(j=>j.bits),peakQueue:trace?Math.max(...history.map(h=>h.queues.reduce((a,b)=>a+b,0)+h.packets)):null};
  return {c,g,root,hub,workers,jobs,tasks,history,events,flow,switchBy,summary}
 }
 function pop(x){let n=0;while(x){n+=x&1;x>>>=1}return n}
