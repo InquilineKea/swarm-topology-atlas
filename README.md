@@ -36,3 +36,29 @@ Based on Xuefei Julie Wang and Yisong Yue, [How to Train Your Swarm: Counterfact
 - the authors' numerical ablations (Table 2), evidence coverage (Table 8), and distinct reported scaling and orchestrator comparisons.
 
 The toy trains a Bernoulli logit, not an LLM, and its scores do not reproduce the paper's environments or predict actual model performance. The leave-one-out CMR estimator estimates a policy-gradient term in expectation under conditional independence; a realized score is not equivalent to an isolated causal replay. Run `node --test tests/*.cjs` and `python3 build.py` (three offline editions).
+
+## Coordination dynamics laboratory
+
+Open [orchestration.html](orchestration.html) or the standalone offline bundle
+`swarm-orchestration-lab.html`. A seeded discrete-time orchestration engine
+runs a four-branch research artifact workflow: scatter, read version, CPU work,
+routed commit, final integrity check. Six directed graph architectures have
+equal node counts and one reserved coordinator; homes can be central or sharded.
+Finite per-node message service, hop latency, jobs, work, time quantum, switching
+penalty, and temporary hub/worker outages are adjustable. Inspect exact event
+logs, live routes, artifact bits, CPU occupancy and queues. Snapshot overwrite,
+optimistic CAS, idempotent merge and a serialized lease are different actual
+commit implementations, not labels on fixed traces. Set union is valid only
+for this modeled immutable evidence set, not general conflicting content.
+
+The 288-case benchmark uses 12 matched seeds for all 24 graph/policy pairs.
+Paired outage trials preserve task durations; temporary failure pauses rather
+than destroys memory. Connected cumulants are descriptive small-sample
+statistics. Measured signed traffic is decomposed using the graph Hodge engine.
+Four matched shock runs calculate a second finite difference, not a fitted
+Volterra kernel. With a separately declared linear model A=dI+cP, the exact
+singular gains of matrix powers and finite-horizon controllability Gramian
+are computed; these are model quantities, not measured LLM dynamics.
+No external requests, real agent invocation, secrets, or private notebook
+contents are included. Tests check race/lease semantics, matched workloads,
+resource conservation, deadlock, Hodge and numerical operator identities.
