@@ -2,14 +2,14 @@
 (function(root,factory){const api=factory(typeof module!=="undefined"&&module.exports?require("./topology-core.js"):root.SwarmCore);if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.Orchestration=api})(globalThis,function(G){
 "use strict";
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
-const defaults={topology:"star",n:6,seed:17,jobs:8,arrival:3,work:5,quantum:2,switchCost:1,bandwidth:2,latency:1,policy:"unsafe",placement:"central",fault:"none",faultAt:15,faultLength:20,horizon:160};
+const defaults={topology:"star",n:6,seed:17,jobs:8,arrival:3,work:5,quantum:2,switchCost:1,bandwidth:2,latency:1,policy:"unsafe",placement:"central",workflow:"parallel",fault:"none",faultAt:15,faultLength:20,horizon:160};
 const policies={unsafe:"Snapshot overwrite",cas:"Compare-and-swap + retry",merge:"Idempotent set union",serial:"Serialized lease"};
 const kinds=["star","mesh","ring","tree","cluster","smallworld"];
 const stages=["Fetch evidence","Test hypothesis","Independent review","Cross-check"];
-function setup(o){const c={...defaults,...o};for(const[k,a,b]of [["n",3,16],["jobs",1,24],["arrival",1,20],["work",1,16],["quantum",1,16],["switchCost",0,8],["bandwidth",1,12],["latency",1,5],["horizon",20,400],["faultAt",0,400],["faultLength",0,160]])c[k]=Math.max(a,Math.min(b,Math.round(Number(c[k])||0)));if(!kinds.includes(c.topology)||!policies[c.policy])throw Error("Invalid topology or policy");let g=G.build(c.topology,["star","cluster"].includes(c.topology)?c.n-1:c.n,c.seed,.25);return {c,g}}
+function setup(o){const c={...defaults,...o};for(const[k,a,b]of [["n",3,16],["jobs",1,24],["arrival",1,20],["work",1,16],["quantum",1,16],["switchCost",0,8],["bandwidth",1,12],["latency",1,5],["horizon",20,400],["faultAt",0,400],["faultLength",0,160]])c[k]=Math.max(a,Math.min(b,Math.round(Number(c[k])||0)));if(!kinds.includes(c.topology)||!policies[c.policy]||!["parallel","two-wave","serial"].includes(c.workflow))throw Error("Invalid topology or policy");let g=G.build(c.topology,["star","cluster"].includes(c.topology)?c.n-1:c.n,c.seed,.25);return {c,g}}
 function simulate(opts={},trace=true){
  const {c,g}=setup(opts),n=g.nodes.length,random=G.rng(c.seed),adj=G.adjacency(g),degrees=G.metrics(g,false).degree,hub=degrees.indexOf(Math.max(...degrees)),root=g.nodes.find(x=>x.kind==="lead")?.id??hub,workers=g.nodes.filter(x=>x.agent&&x.id!==root).map(x=>x.id);if(!workers.length)workers.push(root);
- const jobs=Array.from({length:c.jobs},(_,j)=>({id:j,home:c.placement==="sharded"?j%n:root,ver:0,bits:0,done:0,owner:null,wait:[],released:false,verified:false,published:false,finish:null}));
+ const jobs=Array.from({length:c.jobs},(_,j)=>({id:j,home:c.placement==="sharded"?j%n:root,ver:0,bits:0,done:0,started:0,owner:null,wait:[],released:false,verified:false,published:false,finish:null}));
  const tasks=jobs.flatMap(j=>Array.from({length:4},(_,b)=>({id:j.id*5+b,job:j.id,branch:b,agent:workers[(j.id*3+b)%workers.length],duration:c.work+Math.floor(random()*3),remaining:0,state:"future",attempt:0,snap:null})).concat([{id:j.id*5+4,job:j.id,branch:4,agent:workers[(j.id+4)%workers.length],duration:2,remaining:0,state:"future",attempt:0,snap:null}]));
  const cpus=Array.from({length:n},()=>({q:[],active:null,slice:0,over:0,last:null})),packets=[],history=[],events=[],flow=Object.fromEntries(g.arcs.map(([a,b])=>[a+":"+b,0])),counts={reads:0,writes:0,stale:0,lost:0,retries:0,updates:0,switches:0,overhead:0,cpu:0,waste:0,hops:0,messages:0,published:0,invalid:0,verified:0,waitTicks:0,leaseBlocks:0},pulseList=opts.pulses||[];
  let t=0,mid=0,down=new Set(),distance=null,activity=[],switchBy=Array(n).fill(0);
@@ -18,6 +18,7 @@ function simulate(opts={},trace=true){
  function route(a,b){if(down.has(a)||down.has(b))return -1;if(a===b)return a;return distance[a][b]}
  function routes(){let out=Array.from({length:n},()=>Array(n).fill(-1));for(let a=0;a<n;a++)if(!down.has(a)){let queue=[a];out[a][a]=a;for(let k=0;k<queue.length;k++)for(let b of adj[queue[k]])if(!down.has(b)&&out[a][b]===-1){out[a][b]=queue[k]===a?b:out[a][queue[k]];queue.push(b)}}return out}
  function read(task){task.state="reading";send("read",task,task.agent,jobs[task.job].home)}
+ function advance(j){let eligible=c.workflow==="parallel"?15:c.workflow==="two-wave"?((j.done&3)===3?15:3):((1<<(Math.min(4,pop(j.done)+1)))-1);for(let b=0;b<4;b++)if((eligible&(1<<b))&&!(j.started&(1<<b))){j.started|=1<<b;read(tasks[j.id*5+b])}}
  function giveSnapshot(task,j){counts.reads++;send("snapshot",task,j.home,task.agent,{ver:j.ver,bits:j.bits})}
  function releaseLease(j){j.owner=null;if(j.wait.length){let task=j.wait.shift();j.owner=task.id;giveSnapshot(task,j)}}
  function deliver(p){const task=p.task,j=jobs[task.job],a=task.agent;
@@ -30,14 +31,14 @@ function simulate(opts={},trace=true){
    let before=j.bits,bit=1<<task.branch;j.bits=c.policy==="unsafe"?p.snap.bits|bit:j.bits|bit;const lost=before&~j.bits;if(lost){counts.lost+=pop(lost);log("lost",task,"Overwrote "+bits(lost)+" from prior commits",a,j.home)}
    j.ver++;j.done|=bit;counts.updates++;send("ack",task,j.home,a);
    if(c.policy==="serial")releaseLease(j);
-   if(j.done===15&&!j.released){j.released=true;read(tasks[j.id*5+4])}
+   advance(j);if(j.done===15&&!j.released){j.released=true;read(tasks[j.id*5+4])}
   }else if(p.type==="retry"){read(task)}
   else if(p.type==="ack"){task.state="done"}
   else if(p.type==="publish"){j.published=true;j.finish=t;j.verified=p.snap.bits===15;counts.published++;if(j.verified){counts.verified++;log("published",task,"All four evidence records present",a,j.home)}else{counts.invalid++;log("invalid",task,"Missing "+bits(15&~p.snap.bits),a,j.home)}send("ack",task,j.home,a)}
  }
  for(t=0;t<=c.horizon;t++){
   activity=[];let cpuTick=Array(n).fill("idle"),prior=down;down=new Set();if(c.fault!=="none"&&t>=c.faultAt&&t<c.faultAt+c.faultLength)down.add(c.fault==="hub"?hub:workers[0]);for(const p of pulseList)if(t>=p.start&&t<p.start+p.length)down.add(p.node??hub);if([...down].join()!==[...prior].join()||!distance){distance=routes();if(t)log("fault",null,down.size?"Unavailable: "+[...down].map(i=>g.nodes[i].label).join(", "):"Connectivity restored")}
-  for(let j of jobs)if(t===j.id*c.arrival)for(let b=0;b<4;b++)read(tasks[j.id*5+b]);
+  for(let j of jobs)if(t===j.id*c.arrival)advance(j);
   // Packets can traverse one hop per link latency, with finite per-node outgoing service budget.
   const quota=Array(n).fill(c.bandwidth);
   for(let k=0;k<packets.length;){let p=packets[k];if(p.ready>t){k++;continue}let next=route(p.at,p.dest);if(next<0){counts.waitTicks++;k++;continue}if(p.at===p.dest){packets.splice(k,1);deliver(p);continue}if(quota[p.at]<=0){counts.waitTicks++;k++;continue}quota[p.at]--;flow[p.at+":"+next]++;counts.hops++;activity.push([p.at,next,p.type,p.task.id]);p.at=next;p.ready=t+c.latency;k++}
