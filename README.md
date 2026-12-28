@@ -77,3 +77,8 @@ one-sided sensitivity per unit change, not a differential Hessian. A separate
 finite Fourier transform of the assumed linear propagation operator's impulse
 history depicts forcing-frequency response without claiming physical resonance.
 All summaries are downloadable as JSON.
+
+
+## Paired fault interaction atlas
+
+[Open the fault atlas](https://inquilinekea.github.io/swarm-topology-atlas/faults.html), or open the standalone offline bundle `swarm-fault-atlas.html`. A fixed communication graph is used on every seed; only the seeded task workload changes between repetitions. The baseline, all single-node faults and all unordered simultaneous two-node faults use the same per-seed workload. For six nodes and eight workloads this is 176 simulations. The diagonal is single-node adverse change; the off-diagonal is the four-corner interaction J = L(A,B) − L(A) − L(B) + L(∅), separately calculated for each seed. Positive values mean extra harm, not all pair failures being terrible; negative interactions may reflect floors/ceilings, shared bottlenecks or actual buffering. Compare joint harm and directed reachability separately. Eight seeded repeats are descriptive, not confidence intervals. Selected pairs replay actual joint and matched single-fault histories, including queue counts and verified publications. Export all corners, signed contrasts and selected traces locally. No real agent calls.
