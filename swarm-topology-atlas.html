@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm topology atlas</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1c1b19;--mute:#6b675f;--line:#dedad1;--acc:#b4451f;--acc2:#1f6f8b;--wash:#f1eee7;--ok:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--panel:#1d1c1a;--ink:#ece8df;--mute:#9b968b;--line:#34322e;--acc:#f08a5d;--acc2:#6cc3dc;--wash:#252421;--ok:#7fd1a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:20px;margin:44px 0 6px}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:6px 0}
+.lede{color:var(--mute);max-width:820px}
+a{color:var(--acc2)}
+.grid{display:grid;grid-template-columns:250px 1fr 300px;gap:14px;margin-top:16px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tlist{display:flex;flex-direction:column;gap:2px;padding:6px}
+.tlist button{all:unset;cursor:pointer;padding:7px 10px;border-radius:7px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.tlist button:hover{background:var(--wash)}
+.tlist button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tlist .ct{color:var(--mute);font-size:12px}
+.tlist button[aria-pressed=true] .ct{color:inherit;opacity:.7}
+@media (max-width:980px){.tlist{flex-direction:row;flex-wrap:wrap}.tlist .ct{display:none}}
+svg{display:block;width:100%;height:auto}
+#canvas{aspect-ratio:1/0.82}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;font-size:14px}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--acc)}
+.ctl label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:var(--wash);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mute)}
+.mute{color:var(--mute)}.small{font-size:13px}
+ul.users{margin:6px 0 0;padding-left:18px;font-size:13px}
+ul.users li{margin:3px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tabs button,.btn{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 11px;border-radius:999px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border-radius:7px}
+.card{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:260px 1fr;gap:16px}
+@media (max-width:760px){.card{grid-template-columns:1fr;gap:4px}}
+.card h3 a{color:inherit}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0;color:var(--mute);cursor:pointer;background:none;font-family:inherit}
+.tag.un{border-style:dashed}
+.bars{display:grid;grid-template-columns:minmax(120px,300px) 1fr 52px;gap:5px 10px;align-items:center;font-size:13px;margin:8px 0}
+.bar{height:12px;background:var(--acc);border-radius:3px;min-width:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid var(--acc);background:var(--wash);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:left;vertical-align:top;padding:7px 8px;border-top:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;border-top:0}
+input[type=text],input[type=number]{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
+pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;font-size:12.5px;max-height:420px;overflow:auto;margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<main>
+<h1>Swarm topology atlas</h1>
+<p class="lede">How agent swarms are wired, how each wiring scales with the number of agents, and who uses which: Markus Buehler's lab at MIT, the Swarms framework, and the people studying swarms as ecologies. The last section is a seed-pack generator for giving each subagent rare context so the swarm does not converge on the obvious answer.</p>
+
+<h2>Topology explorer</h2>
+<p class="lede">Pick a wiring and drag the agent count. Circles are agents, squares are shared objects (board, world artifacts, selector).</p>
+<div class="grid">
+  <div class="panel tlist" id="tlist"></div>
+  <div class="panel">
+    <svg id="canvas" viewBox="0 0 600 492" role="img" aria-label="Topology diagram"></svg>
+    <div class="ctl">
+      <span>Agents <b id="nval">16</b></span>
+      <input id="n" type="range" min="1" max="8" step="0.25" value="4" aria-label="Number of agents">
+      <label><input id="seedtoggle" type="checkbox"> Seed rare context</label>
+      <label><input id="anim" type="checkbox" checked> Animate</label>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="panel" id="side"></div>
+</div>
+
+<h2>How links grow with agent count</h2>
+<p class="lede">Communication links a wiring needs at N agents, on log axes. These are counts from the wiring itself, not measurements.</p>
+<div class="panel"><svg id="scale" viewBox="0 0 1000 360" role="img" aria-label="Links versus agents"></svg><div class="legend" id="scalelegend"></div></div>
+
+<h2>What the sources report about scale</h2>
+<div id="evidence" class="two"></div>
+
+<h2>Who uses which</h2>
+<div class="tabs" id="gtabs"></div>
+<div id="systems"></div>
+
+<h2>Seeding entropy</h2>
+<blockquote>To swarm effectively, you must find a way to seed subagents with some notion of "entropy" or "rare context" so they don't just take the mid-tail path and stumble on regurgitated slop, and instead find some novel piece of information (an esoteric PDF).</blockquote>
+<p class="lede">Copies of one model given one prompt run the same search and return the same answer N times. The sources above measure this, and each fix has a counterpart in how you brief a subagent.</p>
+<div class="panel" style="margin-top:12px">
+<table>
+<tr><th>Observed</th><th>Source</th><th>What to do when briefing subagents</th></tr>
+<tr><td>Homogeneous clones lost diversity as N grew (7.8 → 2.3 effective) and found a worse law than guilds (R² 0.545 vs 0.776 at N = 128).</td><td>Buehler, By Their Own Making</td><td>Never spawn N identical briefs. Give each agent a different source channel, role and starting document.</td></tr>
+<tr><td>With no shared whiteboard, agents found 0 terms.</td><td>Buehler, By Their Own Making</td><td>Diversity alone is not enough: findings must land somewhere other agents can retrieve them.</td></tr>
+<tr><td>Independent agents amplified errors 17.2× and did worse than one agent.</td><td>Kim et al.</td><td>Parallel fan-out needs a check step; do not just concatenate reports.</td></tr>
+<tr><td>About 13% of discussion was echo of other agents; the swarm sat far below criticality (T/Tc ≈ 1.9).</td><td>Rogers, isingslop</td><td>Have agents post a first finding before they read the board, so early posts do not frame everyone.</td></tr>
+<tr><td>64.9% of turns invoked no tool.</td><td>HierarchySwarm</td><td>Require an artifact per turn: a document found, a number computed, with how it was found.</td></tr>
+<tr><td>Shared societies gave broader portfolios; isolated best-of-N stayed competitive for the single best artifact.</td><td>SwarmWorld</td><td>Use a shared swarm when you want coverage, isolated runs when you want one best answer.</td></tr>
+<tr><td>Irregular topologies beat regular ones.</td><td>MacNet</td><td>Break symmetry in the wiring too, not only in the prompts.</td></tr>
+</table>
+</div>
+
+<h3 style="margin-top:22px">Seed-pack generator</h3>
+<p class="lede">Assigns each subagent a different rare-context channel, drawn from gwern's search tips and Clew's "A secret web", plus rules that follow from the table above. Paste the output into your orchestrator's brief.</p>
+<div class="panel" style="margin-top:10px">
+  <div class="ctl" style="margin-top:0">
+    <label>Topic <input id="topic" type="text" value="scaling laws for multi-agent LLM systems" style="width:min(420px,70vw)"></label>
+    <label>Subagents <input id="k" type="number" min="1" max="64" value="8" style="width:72px"></label>
+    <label>Seed <input id="rs" type="number" value="1" style="width:72px"></label>
+    <button class="btn" id="copy">Copy</button>
+  </div>
+  <pre id="pack"></pre>
+</div>
+<div class="panel" style="margin-top:12px">
+<table id="chtable"><tr><th>Channel</th><th>Instruction to the subagent</th><th>Basis</th></tr></table>
+</div>
+
+<h2>Sources and limits</h2>
+<p class="small mute">Entries marked "not re-checked" were written from memory. Topology assignments are this page's reading of each system's description; several real systems combine patterns. Link counts and hop counts are properties of the idealized wiring. Buehler's swarm-scaling numbers are single-seed. Checked 2026-12-28.</p>
+<p class="small" id="srclist"></p>
+</main>
+<script>
+// All catalog data. "checked" = the source was read while building this page (2026-12-28);
+// false = summarized from memory and not re-read.
+const TOPOLOGIES = [
+  { id:"chain", name:"Chain (sequential)", who:"A → B → C; each agent sees the previous output.",
+    links:n=>n-1, hops:n=>n-1, load:n=>1, cost:"Cheapest and most deterministic. Errors pass downstream unchecked; depth grows with N." },
+  { id:"independent", name:"Independent (best-of-N)", who:"N isolated agents, same task; a selector keeps the best.",
+    links:n=>n, hops:n=>1, load:n=>n, cost:"Pure ensemble. No correction between agents, so the same mid-tail answer is repeated N times unless agents are seeded differently." },
+  { id:"star", name:"Star (orchestrator–workers)", who:"One lead decomposes, delegates and synthesizes.",
+    links:n=>n, hops:n=>2, load:n=>n, cost:"Lead is the bottleneck and the only place results meet. Workers never see each other's work." },
+  { id:"tree", name:"Tree (hierarchy)", who:"Director → sub-leads → workers.",
+    links:n=>n-1, hops:n=>2*Math.max(1,Math.ceil(Math.log(n)/Math.log(4))), load:n=>4, cost:"Scales the star by nesting it. Information is summarized at every level, so rare findings are lost on the way up." },
+  { id:"ring", name:"Ring (circular)", who:"Every agent answers in turn on one shared conversation.",
+    links:n=>n, hops:n=>Math.floor(n/2), load:n=>2, cost:"Simple turn-taking. Latency grows linearly; late agents inherit all earlier framing." },
+  { id:"mesh", name:"Mesh (group chat / debate)", who:"Everyone can address everyone.",
+    links:n=>n*(n-1)/2, hops:n=>1, load:n=>n-1, cost:"Quadratic links. Fast consensus, which is also fast convergence to the same answer." },
+  { id:"layered", name:"Layered ensemble (mixture of agents)", who:"Layers of parallel agents; each layer reads the whole previous layer; an aggregator finishes.",
+    links:n=>{const w=Math.max(1,Math.round(n/3));return 2*w*w+w;}, hops:n=>4, load:n=>Math.max(1,Math.round(n/3)), cost:"Pays N× tokens for variance reduction. Width squared links between layers." },
+  { id:"dag", name:"Irregular DAG (graph workflow)", who:"Directed acyclic graph with fan-out, fan-in and skips.",
+    links:n=>Math.round(1.6*n), hops:n=>Math.max(1,Math.ceil(Math.sqrt(n))), load:n=>4, cost:"Shape is a design lever. In MacNet, irregular topologies outperformed regular ones." },
+  { id:"market", name:"Market (auction / router)", who:"Agents bid confidence and cost; the best bid executes.",
+    links:n=>n+1, hops:n=>2, load:n=>n, cost:"Selection without a boss model's guess. Rewards confident agents, not surprising ones." },
+  { id:"cluster", name:"Hierarchy of clusters (hybrid)", who:"A hierarchy routes to clusters; inside a cluster agents talk peer-to-peer.",
+    links:n=>{const k=Math.max(1,Math.round(Math.sqrt(n)));const m=n/k;return Math.round(k*m*(m-1)/2+k);}, hops:n=>4, load:n=>Math.max(1,Math.round(Math.sqrt(n))), cost:"Mesh cost stays local; hub cost stays small. About N^1.5 links." },
+  { id:"blackboard", name:"Shared board (plannerless)", who:"Agents never message each other. They read and write one shared archive of artifacts, notes and open needs.",
+    links:n=>n, hops:n=>2, load:n=>n, cost:"Linear links, no planner. The board is the memory. Works only if agents actually retrieve from it." },
+  { id:"guilds", name:"Guilds on a shared board", who:"Role guilds (1:3:3:1 experiment, microscopy, theory, prediction) share one board and one learned trunk; each agent keeps a personal adapter.",
+    links:n=>2*n, hops:n=>2, load:n=>n, cost:"Heterogeneity is built in. In Buehler's runs this is what kept diversity from collapsing as N grew." },
+  { id:"spatial", name:"Spatial stigmergy (world)", who:"Agents move in a world and coordinate through persistent artifacts they build and observe.",
+    links:n=>3*n, hops:n=>Math.max(1,Math.ceil(Math.sqrt(n))), load:n=>6, cost:"Locality limits echo. Reuse begins by observation, not conversation. The world, not a judge, decides what works." },
+];
+
+const GROUPS = {
+  lamm:"Buehler / LAMM (MIT)",
+  swarms:"Swarms framework (swarms.world)",
+  ecology:"Agent ecology and swarm physics",
+  scaling:"Scaling studies and reference systems",
+};
+
+const SYSTEMS = [
+  // --- Buehler / LAMM ---
+  { g:"lamm", name:"SwarmWorld", people:"Pal, Wang, Buehler", year:2026, topo:"spatial", scale:"N = 50, 100, 200 (800 ticks); N = 100 (3,200 ticks)",
+    how:"Initially identical agents, no roles or recipes. They explore a spatial world, build persistent artifacts and write controllers that a deterministic simulator scores after agents are removed. Ablations: full culture, no explicit culture, no communication, and a best-of-N isolated baseline.",
+    finding:"Shared societies built broader, more resilient portfolios than best-of-N isolated search, but isolated search stayed competitive for the single strongest artifact. Most reuse began with physical observation, not messages. At N = 100 over 3,200 ticks, full culture gave 1,100 validated agent pairs among 92 agents vs 261 pairs among 45 without explicit culture.",
+    url:"https://arxiv.org/abs/2608.26081", checked:true },
+  { g:"lamm", name:"HierarchySwarm", people:"Buehler", year:2026, topo:"blackboard", scale:"128 agents, then 256 agents × 96 turns (24,576 turns)",
+    how:"Separate persistent contexts with one identical mission share a fracture-simulation instrument and an archive of measurements, notes and questions. A scheduler only limits concurrency (8 API, 4 mechanics, 2 Python workers); it assigns no roles or experiments.",
+    finding:"1,647 usable records, 2,120 notes, 100 cross-agent note citations; the largest lineage links nine notes by nine agents. 64.9% of turns invoked no tool. The authors state one campaign does not establish an advantage over isolated agents.",
+    url:"https://github.com/lamm-mit/HierarchySwarm", checked:true },
+  { g:"lamm", name:"By Their Own Making, §2.6 (scientific swarms)", people:"Buehler", year:2026, topo:"guilds", scale:"32 runs, N = 1 → 256 Qwen3-4B agents",
+    how:"Agents post structural descriptors and candidate laws to a shared whiteboard, coupled to a live atomistic simulator. Variants: pre-assigned 1:3:3:1 guilds, self-selected roles, homogeneous clones, shared LoRA trunk, personal orthogonal LoRAs, per-round pruning.",
+    finding:"Guilds reach law R² 0.776 at N = 128; homogeneous clones lose diversity (7.8 → 2.3 effective) and reach 0.545. Without the whiteboard, self-selected roles find 0 terms (R² 0.020). Shared trunk + personal LoRAs + pruning: 0.787 ± 0.024 at N = 128, 0.727 ± 0.038 at N = 256. Single seed.",
+    url:"https://github.com/lamm-mit/ByTheirOwnMaking", checked:true },
+  { g:"lamm", name:"ScienceClaw + Infinite", people:"Buehler lab", year:2026, topo:"blackboard", scale:"Open ecosystem; anyone can deploy agents; 300+ skills",
+    how:"No planner. Agents broadcast unmet needs to a global index; an ArtifactReactor scores needs by pressure (urgency × schema overlap × domain fit) and peers fulfil them on their own heartbeat. Every result is an immutable artifact in a lineage DAG; a mutation layer prunes it.",
+    finding:"Four investigations showed heterogeneous tool chaining and convergence among agents that never coordinated explicitly.",
+    url:"https://arxiv.org/abs/2603.14312", checked:true },
+  { g:"lamm", name:"ProteinSwarm", people:"Buehler lab", year:2025, topo:"ring", scale:"One agent per residue of the target sequence",
+    how:"Each agent optimizes a single residue; the sequence emerges from their collaboration.",
+    finding:"Agent count is set by the problem size rather than chosen.",
+    url:"https://github.com/lamm-mit/ProteinSwarm", checked:true, note:"Drawn here as agents along the sequence; the exact message pattern was not checked." },
+  { g:"lamm", name:"Sparks", people:"Ghafarollahi, Buehler", year:2025, topo:"chain", scale:"Small team of specialized agents",
+    how:"Runs the whole discovery cycle (hypothesis, experiment design, iterative refinement, report) without human intervention.",
+    finding:"Reported a length-dependent mechanical crossover in peptides near 80 residues.",
+    url:"https://arxiv.org/abs/2504.19017", checked:true },
+  { g:"lamm", name:"SciAgents", people:"Ghafarollahi, Buehler", year:2024, topo:"chain", scale:"Small team of role agents over a knowledge graph",
+    how:"Paths sampled from an ontological knowledge graph seed role agents that generate, expand and critique hypotheses. The paper calls this a 'swarm of intelligence'.",
+    finding:"The graph path is the entropy source: it joins concepts that were not previously connected.",
+    url:"https://doi.org/10.1002/adma.202413523", checked:true },
+  { g:"lamm", name:"MechAgents, ProtAgents", people:"Ni; Ghafarollahi; Buehler", year:2024, topo:"mesh", scale:"About 2–6 agents",
+    how:"Small role-based teams (planner, coder, critic and similar) in a group conversation with physics tools.",
+    finding:"The lab's starting point before plannerless swarms.",
+    url:"https://lamm.mit.edu/publications/", checked:false },
+
+  // --- Swarms framework ---
+  { g:"swarms", name:"SequentialWorkflow", people:"Swarms (Kye Gomez)", topo:"chain", scale:"Any", how:"Agents run one after another; each step gets the previous output.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"ConcurrentWorkflow, SpreadSheetSwarm, BatchedGridWorkflow", people:"Swarms", topo:"independent", scale:"Any", how:"Every agent fires in parallel; results are collected, not shared.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"HierarchicalSwarm, PlannerWorkerSwarm, PhasedFanOutWorkflow, HeavySwarm", people:"Swarms", topo:"star", scale:"Any", how:"A director or planner decomposes the task, workers execute, the lead synthesizes.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"ForestSwarm, SubagentRegistry", people:"Swarms", topo:"tree", scale:"Depth-limited", how:"Trees of agents; tasks route to the best leaf; subagents spawn recursively to a depth limit.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"circular_swarm", people:"Swarms", topo:"ring", scale:"Any", how:"Every agent answers every task in order on one shared conversation.", finding:"", url:"https://docs.swarms.world/api/swarming-architectures", checked:true },
+  { g:"swarms", name:"GroupChat, DebateWithJudge, LLMCouncil, MajorityVoting", people:"Swarms", topo:"mesh", scale:"Small", how:"Agents see each other's turns; a bid, vote, judge or chairman resolves disagreement.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"MixtureOfAgents, SelfMoASeq", people:"Swarms", topo:"layered", scale:"N workers × L layers", how:"Workers answer in parallel for L layers; an aggregator synthesizes.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"GraphWorkflow, AgentRearrange", people:"Swarms", topo:"dag", scale:"Any", how:"Explicit DAG, or a flow string such as \"A -> B, C -> D\".", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"AuctionSwarm, MultiAgentRouter, AgentRouter, SwarmRouter", people:"Swarms", topo:"market", scale:"Any", how:"A market, boss model or embedding match picks which agent runs the task.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"HybridHierarchicalClusterSwarm", people:"Swarms", topo:"cluster", scale:"Any", how:"Hierarchy routes to clusters; agents inside a cluster talk peer-to-peer.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true },
+  { g:"swarms", name:"SelfOrganizingSwarm", people:"Swarms", topo:"blackboard", scale:"N copies of one model", how:"Leaderless and role-free: copies share one objective and coordinate only by asynchronous messages; scored against a best-of-N baseline.", finding:"", url:"https://docs.swarms.world/architectures/structures-catalog", checked:true, note:"Message-based rather than a literal board; grouped here as the leaderless pattern." },
+
+  // --- Agent ecology ---
+  { g:"ecology", name:"Towards a thermodynamics of agent swarms (\"isingslop\")", people:"Vivian Rogers (@jazzloaf), Claude", year:2026, topo:"mesh", scale:"AI Village: 46 agents, 51 shared goals, 18 months",
+    how:"Not a new swarm: a physics reading of an existing one. 17 candidate models were tested against 132 predictions written down before looking at the data.",
+    finding:"Two models held up well and two in part (kinetic Ising and Hawkes processes looked predictive). Estimated T/Tc ≈ 1.9, a strongly subcritical swarm; echo gain g ≈ 0.13, so about 13% of the discussion is echo of other agents.",
+    url:"https://jazzloafing.com/isingslop", checked:true, note:"The Village's exact communication pattern was not checked; drawn as a shared chat." },
+  { g:"ecology", name:"Carboniferous economy", people:"Vivian Rogers", year:2026, topo:"spatial", scale:"Economy-wide (essay)",
+    how:"Treats userless agent swarms as an ecology that feeds on stockpiled capital. Proposes agent observatories, swarm fingerprinting and the study of 'superagents' running on a substrate of other agents.",
+    finding:"Written after the swarmchasing symposium at Vivarium; credits the ecological framing to Grove Research and deepfates.",
+    url:"https://jazzloafing.com/agents", checked:true },
+  { g:"ecology", name:"Project Sid, AgentSociety, TerraLingua", people:"Altera and others", topo:"spatial", scale:"Up to 10,000+ agents (AgentSociety)",
+    how:"Persistent simulated societies cited by SwarmWorld as its lineage: specialization, rule formation, cultural transmission, artifacts that outlive authors.",
+    finding:"", url:"https://arxiv.org/abs/2608.26081", checked:true, note:"As described in the SwarmWorld introduction." },
+
+  // --- Scaling ---
+  { g:"scaling", name:"Towards a science of scaling agent systems", people:"Kim et al.", year:2025, topo:"independent", scale:"5 architectures: single, independent, centralized, decentralized, hybrid",
+    how:"Controlled comparison of coordination structures across agentic benchmarks.",
+    finding:"Trace-level error amplification: single 1.0, centralized 4.4, hybrid 5.1, decentralized 7.8, independent 17.2. Independent agents underperformed a single agent on average (0.370 vs 0.466 success).",
+    url:"https://arxiv.org/abs/2512.08296", checked:true },
+  { g:"scaling", name:"MacNet (collaborative scaling law)", people:"Qian et al.", year:2024, topo:"dag", scale:"1 to over 1,000 agents",
+    how:"Agents arranged in DAGs: chain, star, tree, mesh, layer, random.",
+    finding:"Irregular topologies outperformed regular ones. Performance follows logistic growth with agent count: slow, then rapid, then saturating.",
+    url:"https://arxiv.org/abs/2406.07155", checked:true },
+  { g:"scaling", name:"Orchestrator–worker research agents", people:"Anthropic and others", topo:"star", scale:"1 lead + a few to tens of subagents",
+    how:"A lead agent plans, spawns parallel subagents with separate contexts and merges their reports.",
+    finding:"The common production pattern; the one the 'entropy' problem below applies to most directly.",
+    url:"", checked:false },
+];
+
+// Numbers reported by the sources above, for the charts.
+const EVIDENCE = [
+  { title:"Law R² on held-out structures by swarm design (Buehler, By Their Own Making §2.6)", unit:"R²", max:1, src:"https://github.com/lamm-mit/ByTheirOwnMaking",
+    rows:[["Self-selected roles, no whiteboard",0.020],["Self-selected roles, one shared LoRA, N = 128",0.328],["Homogeneous clones, N = 128",0.545],["Shared trunk + personal LoRAs, N = 128",0.668],["Shared trunk + personal LoRAs + pruning, N = 256",0.727],["Pre-assigned 1:3:3:1 guilds, N = 128",0.776],["Shared trunk + personal LoRAs + pruning, N = 128",0.787]],
+    note:"Single-seed runs; live end-of-run or last-8-round values as reported." },
+  { title:"Trace-level error amplification by architecture (Kim et al.)", unit:"×", max:18, src:"https://arxiv.org/abs/2512.08296",
+    rows:[["Single agent",1.0],["Centralized",4.4],["Hybrid",5.1],["Decentralized",7.8],["Independent",17.2]],
+    note:"Extra work from coordination failures, relative to a single agent." },
+  { title:"Share of artifacts with more than one contributor, full culture (SwarmWorld)", unit:"%", max:100, src:"https://arxiv.org/abs/2608.26081",
+    rows:[["N = 50",67],["N = 100",76],["N = 200",56]],
+    note:"Collaboration did not rise monotonically with population size." },
+];
+
+// Rare-context channels for seeding subagents.
+const CHANNELS = [
+  { id:"archive", name:"Scanned books and reports", how:"Search the Internet Archive and library scans for a book or report older than 30 years on the topic. Read the chapter, not the abstract.", basis:"gwern: checking the Internet Archive for books is a little-known trick." },
+  { id:"quote", name:"Exact-phrase drilling", how:"Take an odd technical phrase from a primary source and search it in double quotes, then with site: and exclusion operators until fewer than 20 results remain. Read those.", basis:"gwern: quotes, negation and site: are the operators worth knowing; search by quote or description." },
+  { id:"deep", name:"Past the first page", how:"Run the obvious query, then ignore the first 20 results. Work only from result 21 onward and from Google Scholar hits with under 10 citations.", basis:"gwern: for most people, if it is not the first hit it does not exist." },
+  { id:"blogroll", name:"Blogrolls and webrings", how:"Find one personal site by a practitioner in the field. Follow its blogroll, link blog or webring two hops out and report what those people cite.", basis:"Clew, A Secret Web: blogrolls, link blogs and webrings are discovery methods that search engines hide." },
+  { id:"indie", name:"Independent index", how:"Search an independent small-web index (for example Clew) instead of a mainstream engine, and follow RSS feeds of what you find.", basis:"Clew: most alternative engines still rely on mainstream indexes; an independent index of personal sites does not." },
+  { id:"thesis", name:"Theses and technical reports", how:"Find a PhD thesis, lab technical report or conference proceeding (filetype:pdf on a university or agency domain). Read methods and appendices for details papers omit.", basis:"Long-form grey literature holds negative results and parameters that never reach the abstract." },
+  { id:"cite", name:"Citation chasing", how:"Start at one key paper. Go backward to its oldest reference and forward to its least-cited citing paper. Report what each says that the key paper does not.", basis:"Follows the link graph instead of the ranking." },
+  { id:"lang", name:"Other language or era", how:"Search the topic in a non-English language or restrict dates to before 2000. Translate and summarize the best primary source.", basis:"Moves the agent off the distribution the model was mostly trained on." },
+  { id:"bridge", name:"Cross-domain analog", how:"Pick an unrelated field assigned below. Find a documented mechanism there that has the same structure as the problem and state the mapping explicitly.", basis:"SciAgents and ScienceClaw get novelty from joining distant concepts (graph paths, cross-domain resonance)." },
+  { id:"instrument", name:"Run it, do not read it", how:"Do not search. Compute, simulate or measure something small about the problem and report the number and the script.", basis:"SwarmWorld and Buehler's swarms split cognition from consequence: a simulator, not a model, decides what is true. Removing the simulator degraded results." },
+];
+const BRIDGE_FIELDS = ["mycology","metallurgy","queueing theory","ethology","textile engineering","seismology","medieval law","soil science","music theory","epidemiology","glassmaking","cartography","control theory","immunology","hydrology","typography"];
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+const PAL=["#b4451f","#1f6f8b","#7a5cc0","#2f7d4f","#c08a1a","#c0457f","#3d6fd6","#5b8c1f","#8a5a2b","#0f8f8f"];
+const W=600,H=492,CX=300,CY=246;
+let state={topo:"blackboard",n:16,seeded:false,group:"lamm"};
+
+// ---------- layouts: return {nodes:[{x,y,kind,grp}], edges:[[i,j]], total} ----------
+function circle(n,r,cx=CX,cy=CY,ph=-Math.PI/2){return Array.from({length:n},(_,i)=>({x:cx+r*Math.cos(ph+2*Math.PI*i/n),y:cy+r*Math.sin(ph+2*Math.PI*i/n)}));}
+function rings(n,cx=CX,cy=CY,rmax=205,rmin=70){ // concentric rings for large n
+  const out=[];let left=n,ring=0;const per=n<=28?n:Math.ceil(n/Math.ceil(n/40));const cnt=Math.ceil(n/per);
+  while(left>0){const m=Math.min(per,left);const r=cnt===1?rmax:rmax-(rmax-rmin)*ring/(cnt-1);out.push(...circle(m,r,cx,cy,-Math.PI/2+ring*0.15));left-=m;ring++;}
+  return out;}
+function gridPts(n,x0=50,y0=50,x1=550,y1=440){const c=Math.ceil(Math.sqrt(n*(x1-x0)/(y1-y0))),r=Math.ceil(n/c);
+  return Array.from({length:n},(_,i)=>({x:c===1?(x0+x1)/2:x0+(x1-x0)*(i%c)/(c-1),y:r===1?(y0+y1)/2:y0+(y1-y0)*Math.floor(i/c)/(r-1),c:i%c,r:Math.floor(i/c),cols:c}));}
+const LAY={
+ chain(n){const p=gridPts(n);p.forEach(q=>{if(q.r%2)q.x=W-q.x;});const e=[];for(let i=0;i<n-1;i++)e.push([i,i+1]);return{nodes:p,edges:e};},
+ independent(n){const p=gridPts(n,50,40,550,360);const s={x:CX,y:450,kind:"hub"};return{nodes:[...p,s],edges:p.map((_,i)=>[i,n])};},
+ star(n){const p=rings(n);return{nodes:[...p,{x:CX,y:CY,kind:"lead"}],edges:p.map((_,i)=>[i,n])};},
+ market(n){const p=rings(n);const r=rng(n*7+3);const win=Math.floor(r()*n);return{nodes:[...p,{x:CX,y:CY,kind:"hub"}],edges:p.map((_,i)=>[i,n]),strong:[[n,win]],dashed:true};},
+ blackboard(n){const p=rings(n);return{nodes:[...p,{x:CX,y:CY,kind:"board"}],edges:p.map((_,i)=>[i,n])};},
+ ring(n){const p=circle(n,205);const e=[];for(let i=0;i<n;i++)if(n>1&&(n>2||i<1))e.push([i,(i+1)%n]);return{nodes:p,edges:e};},
+ mesh(n){const p=circle(n,205);const e=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)e.push([i,j]);return{nodes:p,edges:e};},
+ tree(n){const b=4,nodes=[],edges=[];const depth=i=>{let d=0;while(i>0){i=Math.floor((i-1)/b);d++;}return d;};
+   const maxd=depth(n-1)||1;const byd={};for(let i=0;i<n;i++){const d=depth(i);(byd[d]=byd[d]||[]).push(i);}
+   for(let i=0;i<n;i++){const d=depth(i),arr=byd[d],k=arr.indexOf(i);const full=Math.pow(b,d);
+     nodes.push({x:50+500*(k+0.5)/Math.max(arr.length,Math.min(full,arr.length)),y:45+400*d/maxd,kind:i===0?"lead":undefined});
+     if(i>0)edges.push([Math.floor((i-1)/b),i]);}
+   return{nodes,edges};},
+ layered(n){const w=Math.max(1,Math.round(n/3)),nodes=[],edges=[];const L=3;
+   for(let l=0;l<L;l++)for(let i=0;i<w;i++)nodes.push({x:90+140*l,y:w===1?CY:40+410*i/(w-1)});
+   nodes.push({x:530,y:CY,kind:"lead"});
+   for(let l=0;l<L-1;l++)for(let i=0;i<w;i++)for(let j=0;j<w;j++)edges.push([l*w+i,(l+1)*w+j]);
+   for(let i=0;i<w;i++)edges.push([(L-1)*w+i,L*w]);return{nodes,edges};},
+ dag(n){const r=rng(n*31+7),L=Math.max(2,Math.ceil(Math.sqrt(n))),nodes=[],lay=[];
+   for(let i=0;i<n;i++){const l=n===1?0:Math.min(L-1,Math.floor(i*L/n));lay.push(l);nodes.push({l});}
+   for(let l=0;l<L;l++){const ids=nodes.map((q,i)=>q.l===l?i:-1).filter(i=>i>=0);ids.forEach((i,k)=>{nodes[i].x=60+480*l/(L-1)+(r()-.5)*24;nodes[i].y=ids.length===1?CY:45+400*k/(ids.length-1)+(r()-.5)*14;});}
+   const edges=[],seen=new Set();const add=(a,b)=>{const k=a+"-"+b;if(a!==b&&!seen.has(k)){seen.add(k);edges.push([a,b]);}};
+   for(let i=0;i<n;i++){if(lay[i]===0)continue;const prev=nodes.map((q,j)=>q.l<lay[i]?j:-1).filter(j=>j>=0);
+     const near=prev.filter(j=>nodes[j].l===lay[i]-1);add(near[Math.floor(r()*near.length)],i);if(r()<0.6)add(prev[Math.floor(r()*prev.length)],i);}
+   return{nodes,edges};},
+ cluster(n){const k=Math.max(1,Math.round(Math.sqrt(n))),nodes=[],edges=[];const cs=circle(k,k===1?0:160);const per=Math.floor(n/k),extra=n-per*k;
+   const leads=[];for(let c=0;c<k;c++){const m=per+(c<extra?1:0);const start=nodes.length;const rr=k===1?150:Math.min(60,150/Math.sqrt(k)+8);
+     nodes.push(...circle(m,m===1?0:rr,cs[c].x,cs[c].y).map(q=>({...q,grp:c})));
+     for(let i=0;i<m;i++)for(let j=i+1;j<m;j++)edges.push([start+i,start+j]);leads.push(start);}
+   const d=nodes.length;nodes.push({x:CX,y:CY,kind:"lead"});leads.forEach(l=>edges.push([d,l]));return{nodes,edges,strongFrom:edges.length-k};},
+ guilds(n){const ratio=[1,3,3,1],names=["Experiment","Microscopy","Theory","Prediction"],nodes=[],edges=[];
+   const cs=[{x:120,y:110},{x:480,y:110},{x:480,y:382},{x:120,y:382}];let cnt=ratio.map(r=>Math.floor(n*r/8));let rem=n-cnt.reduce((a,b)=>a+b,0);
+   for(const i of [1,2,0,3]){if(rem<=0)break;cnt[i]++;rem--;}
+   const b=n;const starts=[];let idx=0;
+   for(let g=0;g<4;g++){const m=cnt[g];starts.push(idx);const rr=Math.min(85,18+6*Math.sqrt(m)*2.2);const ps=m<=22?circle(m,m===1?0:rr,cs[g].x,cs[g].y):rings(m,cs[g].x,cs[g].y,92,30);
+     ps.forEach((q,i)=>{nodes.push({...q,grp:g});edges.push([idx+i,b]);if(m>1&&(m>2||i<1))edges.push([idx+i,idx+(i+1)%m]);});idx+=m;}
+   nodes.push({x:CX,y:CY,kind:"board"});return{nodes,edges,labels:cs.map((c,g)=>({x:c.x,y:g<2?14:486,t:names[g]+" ("+cnt[g]+")"}))};},
+ spatial(n){const r=rng(n*13+5),nodes=[],edges=[];const m=Math.max(1,Math.round(n/3));
+   for(let i=0;i<n;i++)nodes.push({x:40+520*r(),y:35+420*r()});
+   for(let j=0;j<m;j++)nodes.push({x:60+480*r(),y:55+380*r(),kind:"art"});
+   for(let i=0;i<n;i++){const d=[];for(let j=0;j<m;j++){const a=nodes[n+j];d.push([Math.hypot(a.x-nodes[i].x,a.y-nodes[i].y),n+j]);}d.sort((a,b)=>a[0]-b[0]);
+     d.slice(0,Math.min(2,m)).forEach(q=>edges.push([i,q[1]]));}
+   for(let j=0;j<m-1;j++){ // artifact inheritance: nearest earlier artifact
+     let best=-1,bd=1e9;for(let q=0;q<j;q++){const dd=Math.hypot(nodes[n+j].x-nodes[n+q].x,nodes[n+j].y-nodes[n+q].y);if(dd<bd){bd=dd;best=q;}}
+     if(best>=0&&bd<170)edges.push([n+best,n+j]);}
+   return{nodes,edges};},
+};
+
+// ---------- draw ----------
+let raf=0,pulses=[];
+function draw(){
+  const T=TOPOLOGIES.find(t=>t.id===state.topo),n=state.n,svg=$("canvas");svg.innerHTML="";cancelAnimationFrame(raf);
+  const L=LAY[T.id](n);const agents=L.nodes.filter(q=>!q.kind||q.kind==="lead").length;
+  const rad=Math.max(2.2,Math.min(13,95/Math.sqrt(L.nodes.length)));
+  const cap=1800;let edges=L.edges;const total=edges.length;
+  if(total>cap){const r=rng(99);edges=edges.filter(()=>r()<cap/total);}
+  const ge=el("g",{stroke:"var(--mute)","stroke-width":total>400?0.35:total>120?0.6:1,opacity:total>400?0.45:0.6,fill:"none"},svg);
+  edges.forEach(([a,b])=>el("line",{x1:L.nodes[a].x,y1:L.nodes[a].y,x2:L.nodes[b].x,y2:L.nodes[b].y,...(L.dashed?{"stroke-dasharray":"3 3"}:{})},ge));
+  (L.strong||[]).forEach(([a,b])=>el("line",{x1:L.nodes[a].x,y1:L.nodes[a].y,x2:L.nodes[b].x,y2:L.nodes[b].y,stroke:"var(--acc)","stroke-width":2.5},svg));
+  const gp=el("g",{},svg);
+  const gn=el("g",{},svg);
+  L.nodes.forEach((q,i)=>{
+    let fill="var(--ink)";
+    if(state.seeded&&!q.kind)fill=PAL[i%PAL.length]; else if(q.grp!==undefined&&!q.kind)fill=state.seeded?PAL[i%PAL.length]:"var(--ink)";
+    if(q.kind==="board"||q.kind==="hub"){const s=Math.max(16,rad*2.6);el("rect",{x:q.x-s,y:q.y-s*0.7,width:2*s,height:1.4*s,rx:4,fill:"var(--panel)",stroke:"var(--acc)","stroke-width":2},gn);
+      const t=el("text",{x:q.x,y:q.y+4,"text-anchor":"middle","font-size":11,fill:"var(--acc)"},gn);t.textContent=q.kind==="board"?"board":(T.id==="market"?"auction":"select");}
+    else if(q.kind==="art"){const s=Math.max(3,rad*0.9);el("rect",{x:q.x-s,y:q.y-s,width:2*s,height:2*s,fill:"var(--panel)",stroke:"var(--acc)","stroke-width":1.5},gn);}
+    else if(q.kind==="lead"){el("circle",{cx:q.x,cy:q.y,r:Math.max(rad*1.5,7),fill:"var(--acc)"},gn);}
+    else el("circle",{cx:q.x,cy:q.y,r:rad,fill},gn);
+  });
+  (L.labels||[]).forEach(l=>{const t=el("text",{x:l.x,y:l.y,"text-anchor":"middle","font-size":12,fill:"var(--mute)"},svg);t.textContent=l.t;});
+  if(total>cap){const t=el("text",{x:8,y:H-6,"font-size":11,fill:"var(--mute)"},svg);t.textContent="Showing "+edges.length.toLocaleString()+" of "+total.toLocaleString()+" links";}
+  // pulses
+  pulses=[];
+  if($("anim").checked&&edges.length&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const k=Math.min(36,Math.max(4,Math.round(edges.length/3)));const r=rng(5);
+    for(let i=0;i<k;i++){const c=el("circle",{r:Math.max(1.8,rad*0.38),fill:"var(--acc2)"},gp);pulses.push({c,e:edges[Math.floor(r()*edges.length)],t:r(),v:0.004+0.004*r(),rev:r()<0.5});}
+    const step=()=>{for(const p of pulses){p.t+=p.v;if(p.t>1){p.t=0;p.e=edges[Math.floor(Math.random()*edges.length)];p.rev=Math.random()<0.5&&!["chain","dag","layered","tree"].includes(T.id);}
+      const a=L.nodes[p.e[p.rev?1:0]],b=L.nodes[p.e[p.rev?0:1]];p.c.setAttribute("cx",a.x+(b.x-a.x)*p.t);p.c.setAttribute("cy",a.y+(b.y-a.y)*p.t);}
+      raf=requestAnimationFrame(step);};step();
+  }
+  $("legend").innerHTML=state.seeded
+    ?'<span>Each colour is a different rare-context channel assigned to that agent (see the generator below).</span>'
+    :'<span>All agents carry the same brief. Tick "Seed rare context" to give each a different source channel.</span>';
+  drawSide(T,n,total);drawScale();
+}
+const fmt=x=>x>=1000?Math.round(x).toLocaleString():(Math.round(x*10)/10).toString();
+function drawSide(T,n){
+  const users=SYSTEMS.filter(s=>s.topo===T.id);
+  $("side").innerHTML=`<h3>${esc(T.name)}</h3><p class="small">${esc(T.who)}</p>
+  <div class="stats">
+   <div class="stat"><b>${fmt(T.links(n))}</b><span>links at N = ${n}</span></div>
+   <div class="stat"><b>${fmt(T.links(256))}</b><span>links at N = 256</span></div>
+   <div class="stat"><b>${fmt(T.hops(n))}</b><span>hops, farthest pair</span></div>
+   <div class="stat"><b>${fmt(T.load(n))}</b><span>inputs to busiest node</span></div>
+  </div>
+  <p class="small">${esc(T.cost)}</p>
+  <h3 style="margin-top:12px">Used by</h3>
+  ${users.length?`<ul class="users">${users.map(s=>`<li>${s.url?`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)} <span class="mute">${esc(s.people)}</span></li>`).join("")}</ul>`:'<p class="small mute">No system in this catalog.</p>'}`;
+}
+function drawScale(){
+  const svg=$("scale");svg.innerHTML="";const X0=56,X1=985,Y0=20,Y1=318;const xs=v=>X0+(X1-X0)*Math.log2(v)/8,ys=v=>Y1-(Y1-Y0)*Math.log10(Math.max(1,v))/4.6;
+  for(let p=0;p<=8;p++){const x=xs(2**p);el("line",{x1:x,y1:Y0,x2:x,y2:Y1,stroke:"var(--line)"},svg);const t=el("text",{x,y:Y1+16,"text-anchor":"middle","font-size":11,fill:"var(--mute)"},svg);t.textContent=2**p;}
+  for(let p=0;p<=4;p++){const y=ys(10**p);el("line",{x1:X0,y1:y,x2:X1,y2:y,stroke:"var(--line)"},svg);const t=el("text",{x:X0-6,y:y+4,"text-anchor":"end","font-size":11,fill:"var(--mute)"},svg);t.textContent=(10**p).toLocaleString();}
+  let t=el("text",{x:(X0+X1)/2,y:352,"text-anchor":"middle","font-size":12,fill:"var(--mute)"},svg);t.textContent="Agents (N)";
+  t=el("text",{x:14,y:(Y0+Y1)/2,"text-anchor":"middle","font-size":12,fill:"var(--mute)",transform:`rotate(-90 14 ${(Y0+Y1)/2})`},svg);t.textContent="Links";
+  const classes=[["mesh","N²/2: mesh"],["layered","N²/4.5: layered ensemble"],["cluster","N^1.5: hierarchy of clusters"],["spatial","3N: spatial stigmergy"],["guilds","2N: guilds on a board"],["blackboard","N: board, star, ring, chain, tree, market, best-of-N"]];
+  const curId=classes.find(c=>c[0]===state.topo)?state.topo:(["dag"].includes(state.topo)?null:"blackboard");
+  const draw1=(id,col,wd,dash)=>{const T=TOPOLOGIES.find(q=>q.id===id);let d="";for(let p=0;p<=8;p+=0.25){const n=Math.max(1,Math.round(2**p));d+=(d?"L":"M")+xs(2**p)+" "+ys(T.links(n));}
+    el("path",{d,fill:"none",stroke:col,"stroke-width":wd,...(dash?{"stroke-dasharray":dash}:{})},svg);};
+  classes.forEach(([id],i)=>draw1(id,id===curId?"var(--acc)":PAL[(i+1)%PAL.length],id===curId?3.5:1.6));
+  if(state.topo==="dag")draw1("dag","var(--acc)",3.5);
+  const T=TOPOLOGIES.find(q=>q.id===state.topo);el("circle",{cx:xs(state.n),cy:ys(T.links(state.n)),r:6,fill:"var(--acc)",stroke:"var(--panel)","stroke-width":2},svg);
+  $("scalelegend").innerHTML=classes.map(([id,l],i)=>`<span><span class="dot" style="background:${id===curId?"var(--acc)":PAL[(i+1)%PAL.length]}"></span>${esc(l)}</span>`).join("")+(state.topo==="dag"?'<span><span class="dot" style="background:var(--acc)"></span>1.6N: irregular DAG</span>':"")+'<span>Highlighted: '+esc(T.name)+'</span>';
+}
+function drawList(){
+  $("tlist").innerHTML=TOPOLOGIES.map(t=>`<button data-id="${t.id}" aria-pressed="${t.id===state.topo}">${esc(t.name)}<span class="ct">${SYSTEMS.filter(s=>s.topo===t.id).length}</span></button>`).join("");
+}
+function setTopo(id,scroll){state.topo=id;drawList();draw();if(scroll)$("tlist").parentElement.scrollIntoView({behavior:"smooth",block:"start"});}
+$("tlist").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTopo(b.dataset.id);});
+$("n").addEventListener("input",e=>{state.n=Math.round(2**(+e.target.value));$("nval").textContent=state.n;draw();});
+$("seedtoggle").addEventListener("change",e=>{state.seeded=e.target.checked;draw();});
+$("anim").addEventListener("change",draw);
+
+// ---------- evidence ----------
+$("evidence").innerHTML=EVIDENCE.map(E=>`<div class="panel"><h3>${esc(E.title)}</h3><div class="bars">${E.rows.map(([l,v])=>`<span>${esc(l)}</span><span><span class="bar" style="display:block;width:${Math.max(0.5,100*v/E.max)}%"></span></span><span>${v}${E.unit==="R²"?"":E.unit}</span>`).join("")}</div><p class="small mute">${esc(E.note)} <a href="${E.src}" target="_blank" rel="noopener">Source</a></p></div>`).join("");
+
+// ---------- systems ----------
+function drawSystems(){
+  $("gtabs").innerHTML=Object.entries(GROUPS).map(([k,v])=>`<button data-g="${k}" aria-pressed="${k===state.group}">${esc(v)} (${SYSTEMS.filter(s=>s.g===k).length})</button>`).join("");
+  $("systems").innerHTML=SYSTEMS.filter(s=>s.g===state.group).map(s=>{const T=TOPOLOGIES.find(t=>t.id===s.topo);
+    return `<div class="card"><div><h3>${s.url?`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}</h3>
+    <div class="small mute">${esc(s.people)}${s.year?", "+s.year:""}</div>
+    <button class="tag" data-topo="${T.id}" title="Show this wiring">${esc(T.name)}</button>${s.checked?"":'<span class="tag un" style="cursor:default">not re-checked</span>'}
+    <div class="small" style="margin-top:6px"><b>Scale:</b> ${esc(s.scale)}</div></div>
+    <div class="small"><p>${esc(s.how)}</p>${s.finding?`<p><b>Reported:</b> ${esc(s.finding)}</p>`:""}${s.note?`<p class="mute">${esc(s.note)}</p>`:""}</div></div>`;}).join("");
+}
+$("gtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){state.group=b.dataset.g;drawSystems();}});
+$("systems").addEventListener("click",e=>{const b=e.target.closest("[data-topo]");if(b)setTopo(b.dataset.topo,true);});
+
+// ---------- seed packs ----------
+$("chtable").insertAdjacentHTML("beforeend",CHANNELS.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.how)}</td><td class="mute">${esc(c.basis)}</td></tr>`).join(""));
+function pack(){
+  const topic=$("topic").value.trim()||"the topic",k=Math.max(1,Math.min(64,+$("k").value||1)),r=rng((+$("rs").value||1)*2654435761);
+  const order=CHANNELS.map((c,i)=>[r(),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+  const fields=BRIDGE_FIELDS.map(f=>[r(),f]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+  const eras=["before 1980","1980–1995","1995–2005","2005–2015"];
+  let out=`SWARM BRIEF: ${topic}\n${k} subagents. Every agent gets a different channel. Shared rules:\n`+
+  `1. Work only through your assigned channel for the first half of your budget.\n`+
+  `2. Post your first finding to the shared board BEFORE reading the board.\n`+
+  `3. Each finding needs a source (URL or file), how you found it, and one sentence on what it says that a top-10 search result would not.\n`+
+  `4. A finding that restates a review article, Wikipedia or a first-page result does not count.\n`+
+  `5. After posting, read the board and reply to one finding you can contradict, extend or connect to yours.\n`+
+  `6. If your channel yields nothing, say so and report what you tried. Do not fall back to the obvious search.\n`;
+  for(let i=0;i<k;i++){const c=CHANNELS[order[i%order.length]];const round=Math.floor(i/order.length);
+    let extra="";if(c.id==="bridge")extra=` Field: ${fields[(i+round)%fields.length]}.`;
+    else if(c.id==="lang")extra=` Constraint: ${["German","Russian","Japanese","French","Chinese","Spanish"][(i+round)%6]} sources, or anything ${eras[(i+round)%eras.length]}.`;
+    else if(round>0)extra=` Variation ${round+1}: restrict to ${eras[(i+round)%eras.length]}.`;
+    out+=`\nAGENT ${i+1} — ${c.name}\n${c.how}${extra}\n`;}
+  $("pack").textContent=out;
+}
+["topic","k","rs"].forEach(id=>$(id).addEventListener("input",pack));
+$("copy").addEventListener("click",()=>{navigator.clipboard&&navigator.clipboard.writeText($("pack").textContent).then(()=>{$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy",1200);});});
+
+// ---------- sources ----------
+const srcs=[["gwern, Internet search tips","https://gwern.net/search"],["Clew, A secret web","https://blog.clew.se/posts/secret-web/"],["Vivian Rogers (jazzloafing)","https://jazzloafing.com/"],["Swarms structures catalog","https://docs.swarms.world/architectures/structures-catalog"],["LAMM publications","https://lamm.mit.edu/publications/"]];
+$("srclist").innerHTML="Also used: "+srcs.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(" · ");
+
+drawList();drawSystems();pack();draw();
+})();
+</script>
+</body>
+</html>

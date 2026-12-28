@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm topology atlas</title>
+<style>
+:root{--bg:#fbfaf7;--panel:#fff;--ink:#1c1b19;--mute:#6b675f;--line:#dedad1;--acc:#b4451f;--acc2:#1f6f8b;--wash:#f1eee7;--ok:#2f7d4f}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--panel:#1d1c1a;--ink:#ece8df;--mute:#9b968b;--line:#34322e;--acc:#f08a5d;--acc2:#6cc3dc;--wash:#252421;--ok:#7fd1a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 18px 80px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:20px;margin:44px 0 6px}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:6px 0}
+.lede{color:var(--mute);max-width:820px}
+a{color:var(--acc2)}
+.grid{display:grid;grid-template-columns:250px 1fr 300px;gap:14px;margin-top:16px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tlist{display:flex;flex-direction:column;gap:2px;padding:6px}
+.tlist button{all:unset;cursor:pointer;padding:7px 10px;border-radius:7px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.tlist button:hover{background:var(--wash)}
+.tlist button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tlist .ct{color:var(--mute);font-size:12px}
+.tlist button[aria-pressed=true] .ct{color:inherit;opacity:.7}
+@media (max-width:980px){.tlist{flex-direction:row;flex-wrap:wrap}.tlist .ct{display:none}}
+svg{display:block;width:100%;height:auto}
+#canvas{aspect-ratio:1/0.82}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px;font-size:14px}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--acc)}
+.ctl label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:var(--wash);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mute)}
+.mute{color:var(--mute)}.small{font-size:13px}
+ul.users{margin:6px 0 0;padding-left:18px;font-size:13px}
+ul.users li{margin:3px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tabs button,.btn{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 11px;border-radius:999px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{border-radius:7px}
+.card{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:260px 1fr;gap:16px}
+@media (max-width:760px){.card{grid-template-columns:1fr;gap:4px}}
+.card h3 a{color:inherit}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0;color:var(--mute);cursor:pointer;background:none;font-family:inherit}
+.tag.un{border-style:dashed}
+.bars{display:grid;grid-template-columns:minmax(120px,300px) 1fr 52px;gap:5px 10px;align-items:center;font-size:13px;margin:8px 0}
+.bar{height:12px;background:var(--acc);border-radius:3px;min-width:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid var(--acc);background:var(--wash);border-radius:0 8px 8px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:left;vertical-align:top;padding:7px 8px;border-top:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;border-top:0}
+input[type=text],input[type=number]{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
+pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;font-size:12.5px;max-height:420px;overflow:auto;margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<main>
+<h1>Swarm topology atlas</h1>
+<p class="lede">How agent swarms are wired, how each wiring scales with the number of agents, and who uses which: Markus Buehler's lab at MIT, the Swarms framework, and the people studying swarms as ecologies. The last section is a seed-pack generator for giving each subagent rare context so the swarm does not converge on the obvious answer.</p>
+
+<h2>Topology explorer</h2>
+<p class="lede">Pick a wiring and drag the agent count. Circles are agents, squares are shared objects (board, world artifacts, selector).</p>
+<div class="grid">
+  <div class="panel tlist" id="tlist"></div>
+  <div class="panel">
+    <svg id="canvas" viewBox="0 0 600 492" role="img" aria-label="Topology diagram"></svg>
+    <div class="ctl">
+      <span>Agents <b id="nval">16</b></span>
+      <input id="n" type="range" min="1" max="8" step="0.25" value="4" aria-label="Number of agents">
+      <label><input id="seedtoggle" type="checkbox"> Seed rare context</label>
+      <label><input id="anim" type="checkbox" checked> Animate</label>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="panel" id="side"></div>
+</div>
+
+<h2>How links grow with agent count</h2>
+<p class="lede">Communication links a wiring needs at N agents, on log axes. These are counts from the wiring itself, not measurements.</p>
+<div class="panel"><svg id="scale" viewBox="0 0 1000 360" role="img" aria-label="Links versus agents"></svg><div class="legend" id="scalelegend"></div></div>
+
+<h2>What the sources report about scale</h2>
+<div id="evidence" class="two"></div>
+
+<h2>Who uses which</h2>
+<div class="tabs" id="gtabs"></div>
+<div id="systems"></div>
+
+<h2>Seeding entropy</h2>
+<blockquote>To swarm effectively, you must find a way to seed subagents with some notion of "entropy" or "rare context" so they don't just take the mid-tail path and stumble on regurgitated slop, and instead find some novel piece of information (an esoteric PDF).</blockquote>
+<p class="lede">Copies of one model given one prompt run the same search and return the same answer N times. The sources above measure this, and each fix has a counterpart in how you brief a subagent.</p>
+<div class="panel" style="margin-top:12px">
+<table>
+<tr><th>Observed</th><th>Source</th><th>What to do when briefing subagents</th></tr>
+<tr><td>Homogeneous clones lost diversity as N grew (7.8 → 2.3 effective) and found a worse law than guilds (R² 0.545 vs 0.776 at N = 128).</td><td>Buehler, By Their Own Making</td><td>Never spawn N identical briefs. Give each agent a different source channel, role and starting document.</td></tr>
+<tr><td>With no shared whiteboard, agents found 0 terms.</td><td>Buehler, By Their Own Making</td><td>Diversity alone is not enough: findings must land somewhere other agents can retrieve them.</td></tr>
+<tr><td>Independent agents amplified errors 17.2× and did worse than one agent.</td><td>Kim et al.</td><td>Parallel fan-out needs a check step; do not just concatenate reports.</td></tr>
+<tr><td>About 13% of discussion was echo of other agents; the swarm sat far below criticality (T/Tc ≈ 1.9).</td><td>Rogers, isingslop</td><td>Have agents post a first finding before they read the board, so early posts do not frame everyone.</td></tr>
+<tr><td>64.9% of turns invoked no tool.</td><td>HierarchySwarm</td><td>Require an artifact per turn: a document found, a number computed, with how it was found.</td></tr>
+<tr><td>Shared societies gave broader portfolios; isolated best-of-N stayed competitive for the single best artifact.</td><td>SwarmWorld</td><td>Use a shared swarm when you want coverage, isolated runs when you want one best answer.</td></tr>
+<tr><td>Irregular topologies beat regular ones.</td><td>MacNet</td><td>Break symmetry in the wiring too, not only in the prompts.</td></tr>
+</table>
+</div>
+
+<h3 style="margin-top:22px">Seed-pack generator</h3>
+<p class="lede">Assigns each subagent a different rare-context channel, drawn from gwern's search tips and Clew's "A secret web", plus rules that follow from the table above. Paste the output into your orchestrator's brief.</p>
+<div class="panel" style="margin-top:10px">
+  <div class="ctl" style="margin-top:0">
+    <label>Topic <input id="topic" type="text" value="scaling laws for multi-agent LLM systems" style="width:min(420px,70vw)"></label>
+    <label>Subagents <input id="k" type="number" min="1" max="64" value="8" style="width:72px"></label>
+    <label>Seed <input id="rs" type="number" value="1" style="width:72px"></label>
+    <button class="btn" id="copy">Copy</button>
+  </div>
+  <pre id="pack"></pre>
+</div>
+<div class="panel" style="margin-top:12px">
+<table id="chtable"><tr><th>Channel</th><th>Instruction to the subagent</th><th>Basis</th></tr></table>
+</div>
+
+<h2>Sources and limits</h2>
+<p class="small mute">Entries marked "not re-checked" were written from memory. Topology assignments are this page's reading of each system's description; several real systems combine patterns. Link counts and hop counts are properties of the idealized wiring. Buehler's swarm-scaling numbers are single-seed. Checked 2026-12-28.</p>
+<p class="small" id="srclist"></p>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
