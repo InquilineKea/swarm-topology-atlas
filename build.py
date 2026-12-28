@@ -9,7 +9,9 @@ def bundle(src,out,scripts,css=()):
         tag=f'<script src="{f}"></script>'
         assert tag in h, f
         h=h.replace(tag,"<script>\n"+(d/f).read_text().replace("</script","<\\/script")+"\n</script>")
-    h=h.replace('href="lab.html','href="swarm-topology-lab.html').replace('href="index.html','href="swarm-topology-atlas.html')
+    h=h.replace('href="lab.html','href="swarm-topology-lab.html').replace('href="index.html','href="swarm-topology-atlas.html').replace('href="como.html','href="swarm-como-lab.html')
     (d/out).write_text(h)
 bundle("index.html","swarm-topology-atlas.html",["topology-core.js","data.js","app.js"])
 bundle("lab.html","swarm-topology-lab.html",["topology-core.js","lab.js"],["lab.css"])
+
+bundle("como.html","swarm-como-lab.html",["como-core.js","como.js"],["lab.css","como.css"])
