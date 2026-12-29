@@ -1,12 +1,37 @@
 name: Verify topology mathematics and offline bundles
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  test:
+  mathematics:
+    name: Topology and simulation mathematics
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/*.cjs
-      - run: python3 build.py && git diff --exit-code -- swarm-topology-atlas.html swarm-topology-lab.html swarm-como-lab.html swarm-orchestration-lab.html swarm-control-lab.html swarm-fault-atlas.html swarm-visual-harness.html
+      - name: Run mathematical and simulation tests (no browser or network dependency)
+        shell: bash
+        run: |
+          files=()
+          for file in tests/*.cjs; do
+            if [[ "$file" != tests/bundles.test.cjs ]]; then files+=("$file"); fi
+          done
+          node --test "${files[@]}"
+  offline-bundles:
+    name: Deterministic offline editions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check that all generated editions match source (read only)
+        run: python3 build.py --check
+      - name: Exercise stale, missing, and malformed source regressions
+        run: node --test tests/bundles.test.cjs
+      - name: Confirm rebuilding produces no tracked changes
+        run: python3 build.py && git diff --exit-code

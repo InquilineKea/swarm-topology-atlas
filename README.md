@@ -86,3 +86,19 @@ All summaries are downloadable as JSON.
 ## Visual swarm harness
 
 [Open the live visual swarm harness](https://inquilinekea.github.io/swarm-topology-atlas/harness.html) or the offline `swarm-visual-harness.html`. The persistent coordinator allocates up to 40 concurrent temporary workers across five departments; each result must pass a bounded verification queue. Replay real deterministic events, compare short-lived vs pooled executors on matched draws, adjust failures and dependency constraints, inspect individual bundle histories, export a JSON trace, and approve a simulated release locally. No model calls, no credentials, and no real code migration. Inspired by Minsang Choi's swarm animation and Sara Du's distinction between identity and execution processes.
+
+
+## Release checklist (generated offline HTML)
+
+The seven `swarm-*.html` offline editions are generated from the matching web pages and their JS/CSS dependencies. Edit the source files, not the generated editions. Before committing a change:
+
+```bash
+python3 build.py
+python3 build.py --check
+node --test tests/*.cjs
+git diff --stat
+```
+
+`--check` is read-only and names every missing/stale output and its input dependencies. `python3 build.py --manifest` lists every source and output in machine-readable form. Commit changed generated editions together with their source changes.
+
+CI keeps the mathematical tests separate from offline-bundle verification. The bundle regression tests deliberately exercise a stale harness, a missing output, and a missing required stylesheet include in isolated temporary fixtures. The regular build renders all seven editions before writing any output; it refuses missing or duplicate required include tags rather than silently publishing an incomplete set. Browser-only smoke tests remain under `tests/browser/` and are not accidentally run in headless Node CI.
