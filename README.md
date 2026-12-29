@@ -110,3 +110,7 @@ CI keeps the mathematical tests separate from offline-bundle verification. The b
 ## Research swarm catalog
 
 28 newly source-linked examples as of December 29, 2026: 8 formal and natural-language math systems, 16 scientific research systems, and 4 adjacent agentic methods labeled separately. [Mathematics](https://inquilinekea.github.io/swarm-topology-atlas/?group=math#systems-catalog) · [Science](https://inquilinekea.github.io/swarm-topology-atlas/?group=science#systems-catalog) · [Compare role workflows](https://inquilinekea.github.io/swarm-topology-atlas/#research-compare). The role sequence and idealized graph are explanatory abstractions, not raw message traces. Evaluation outcomes cannot be compared as universal scores.
+
+## Research workflow diagrams
+
+[Open Research Workflow Atlas](https://inquilinekea.github.io/swarm-topology-atlas/research-workflows.html). Six source-derived, illustrative directed role/artefact diagrams: Station mathematics, OpenProver, Cogentic, Co-Scientist, Robin and Handmer ScienceAudit. Select roles to inspect incoming/outgoing evidence, disable multiple roles, compare ordinary reachability with explicit AND/OR prerequisite availability, and calculate single-role cuts. Diagrams are editorial abstractions, not recorded execution traces. The page is self-contained except optional related-project footer; role dependency counts are not measured system resilience.
