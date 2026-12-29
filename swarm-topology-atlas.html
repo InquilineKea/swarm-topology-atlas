@@ -60,6 +60,7 @@ pre{white-space:pre-wrap;background:var(--wash);border-radius:8px;padding:12px;f
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 table{table-layout:auto}td,th{overflow-wrap:anywhere}.panel{min-width:0}.tlist button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}@media(max-width:520px){main{padding:16px 9px 40px}.panel{padding:9px}.grid{gap:8px}.ctl input[type=range]{min-width:0}.bars{grid-template-columns:minmax(90px,1fr) 1fr 42px}.ctl label{max-width:100%;flex-wrap:wrap}.card{min-width:0}table{font-size:11px}td,th{padding:5px 4px}.stat b{font-size:17px}.tlist button{font-size:12px;padding:5px 7px}}
+.research-route{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0}.route-node{background:var(--wash);border:1px solid var(--line);padding:4px 7px;border-radius:5px;font-size:12px}.route-arrow{color:var(--acc2);font-weight:800}.catalog-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;align-items:end;margin:10px 0}.catalog-controls label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:13px;min-width:0}.catalog-controls select,.catalog-controls input{font:inherit;max-width:100%;min-height:38px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);padding:6px 8px}.catalog-controls .btn{min-height:38px}@media(max-width:670px){.catalog-controls{grid-template-columns:1fr 1fr}.catalog-controls label{grid-column:1/-1}.route-node{font-size:11px}}#researchComparison .panel{word-break:normal;overflow-wrap:anywhere}
 </style>
 <title>AI Agent Swarm Topology Atlas: Coordination and Message Passing</title>
 <meta property="og:image" content="https://thealexkchen.github.io/img/share/swarm-topology-atlas.jpg">
@@ -76,6 +77,7 @@ table{table-layout:auto}td,th{overflow-wrap:anywhere}.panel{min-width:0}.tlist b
 
 <div class="panel" style="margin:18px 0;background:var(--wash);border-left:4px solid var(--acc2)"><h2 style="margin:0 0 8px">New: executable swarm topology laboratory</h2><p>Explore exact wiring, reachability matrices, message-passing protocols, Laplacian spectra, Hodge decomposition, hub removal, directed diffusion and a reproducible rare-context sharing experiment.</p><p><a class="btn" href="swarm-topology-lab.html" style="font-size:15px;font-weight:700">Open the interactive laboratory →</a> <a href="swarm-como-lab.html" class="lab-cta">Train your swarm · CoMO →</a> &nbsp; <a href="swarm-topology-lab.html?topo=oaihandoff">OpenAI Swarm</a> · <a href="swarm-topology-lab.html?topo=oaimanager">Agents SDK manager</a> · <a href="swarm-topology-lab.html?topo=hfmanager">Hugging Face smolagents</a></p></div>
 <section class="panel" style="margin:18px 0;background:linear-gradient(135deg,var(--wash),var(--panel));border-left:4px solid var(--acc)"><p class="small mute" style="font-weight:700;letter-spacing:.06em">REAL-WORLD RESEARCH AUDIT · CASEY HANDMER</p><h2 style="margin:4px 0 8px">Scientific audit swarms: verifying the published record</h2><p>158,059 papers mapped, 659 deeply reviewed, 872 model-upheld errors in 433 papers; a separate Alzheimer’s image screen reported reuse in 17 of 200 selected research groups. Explore the evidence pipeline, reviewer independence, citation propagation and the difference between a flag and a finding.</p><p><a class="btn" style="font-weight:700;font-size:15px" href="science-audit.html">Explore the audit swarm and calibration sandbox →</a> <a href="https://science.caseyhandmer.com/physics/">Original physics audit</a> · <a href="https://science.caseyhandmer.com/alzheimers/">Alzheimer’s audit</a></p></section>
+<section class="panel" style="margin:18px 0;border-left:4px solid var(--acc2)"><p class="small mute" style="font-weight:700;letter-spacing:.06em">NEW · REAL RESEARCH ORGANIZATIONS</p><h2 style="margin:4px 0 8px">Agent swarms doing mathematics and science</h2><p>Compare 24 additional coordinated multi-agent systems or tool-coupled proof workflows, plus four related agentic methods separately identified. From Station’s open-world scientific ecosystem to formal proof with Lean, adversarial verification, computational physics and lab-in-the-loop discovery.</p><p><a class="btn" href="?group=math#systems-catalog">8 math systems →</a> <a class="btn" href="?group=science#systems-catalog">16 science systems →</a> <a class="btn" href="?group=adjacent#systems-catalog">4 related methods →</a> <a href="#research-compare">Compare workflows</a></p></section>
 <h2>Topology explorer</h2>
 <p class="lede">Pick a wiring and drag the primary-agent count. Managers can add an agent; shared boards, selectors and world artifacts are non-agent vertices. Single arrows are allowed one-way message arcs; plain links have both directions. Exact values are computed from the displayed graph.</p>
 <div class="grid">
@@ -100,9 +102,10 @@ table{table-layout:auto}td,th{overflow-wrap:anywhere}.panel{min-width:0}.tlist b
 <h2>What the sources report about scale</h2>
 <div id="evidence" class="two"></div>
 
-<h2>Who uses which</h2>
-<div class="tabs" id="gtabs"></div>
-<div id="systems"></div>
+<section id="systems-catalog"><h2>Who uses which · research systems catalog</h2><p class="lede">Select a category, search specific applications or filter by the verification gate. The graph button shows a nearest idealized topology, not a reconstructed communication log. The role sequence below each new record is a compact interpretation of the documented method.</p>
+<div class="tabs" id="gtabs"></div><div class="panel catalog-controls"><label>Search this group <input id="systemQuery" type="text" placeholder="Lean, PDE, galaxy, chemistry, validation…"></label><label>Verification gate <select id="validationFilter"></select></label><button class="btn" id="clearSystems" type="button">Clear</button><span class="small mute" id="catalogCount" aria-live="polite"></span></div>
+<div id="systems"></div></section>
+<section id="research-compare"><h2>Compare two actual research workflows</h2><p class="lede">A formal proof certificate, a reproducible numerical construction, a biological experiment and expert judgment answer different questions. These outcomes cannot be reduced to a common success percentage.</p><div class="panel catalog-controls"><label>System A <select id="compareA"></select></label><label>System B <select id="compareB"></select></label></div><div class="two" id="researchComparison"></div></section>
 
 <h2>Seeding entropy</h2>
 <blockquote>To swarm effectively, you must find a way to seed subagents with some notion of "entropy" or "rare context" so they don't just take the mid-tail path and stumble on regurgitated slop, and instead find some novel piece of information (an esoteric PDF).</blockquote>
@@ -136,7 +139,7 @@ table{table-layout:auto}td,th{overflow-wrap:anywhere}.panel{min-width:0}.tlist b
 </div>
 
 <h2>Sources and limits</h2>
-<p class="small mute">Entries marked "not re-checked" were written from memory. Topology assignments are this page's reading of each system's description; several real systems combine patterns. Link counts and hop counts are properties of the idealized wiring. Buehler's swarm-scaling numbers are single-seed. Catalog source checks dated 2026-12-28; teaching models are not reproduced experiments.</p>
+<p class="small mute">Entries marked "not re-checked" were written from memory. Topology assignments are this page's reading of each system's description; several real systems combine patterns. Link counts and hop counts are properties of the idealized wiring. Buehler's swarm-scaling numbers are single-seed. Catalog source checks dated 2026-12-28 and 2026-12-29; newer research entries use primary papers/abstracts, official repositories or project reports. Verification categories are editorial and different across studies. Teaching models are not reproduced experiments.</p>
 <p class="small" id="srclist"></p>
 <section style="margin:24px 0;padding:16px;border-top:1px solid #687789"><h2>New: all-pairs fault interactions</h2><p><a href="swarm-fault-atlas.html">Open the Swarm Fault Interaction Atlas</a>: execute actual matched four-corner outage experiments, compare nonlinear harm and redundancy across all node pairs, then replay queues and verified publications through a selected fault interval.</p></section><section style="margin:24px 0;padding:16px;border-top:1px solid #687789"><h2>What this interactive laboratory shows</h2><p>Explore idealized communication graphs and a curated framework catalog: centralized, hierarchical, decentralized and hybrid arrangements. Compare links, graph diameter and routing choices; descriptive topology labels are not benchmarked runtime results.</p><p>Related tools: <a href="./">AI Agent Swarm Topology Atlas: Coordination and Message Passing</a> · <a href="swarm-topology-lab.html">Swarm Topology Laboratory: Graph Laplacian and Message Diffusion</a> · <a href="swarm-como-lab.html">How to Train Your Agent Swarm: CoMO Credit Assignment Lab</a> · <a href="swarm-orchestration-lab.html">Swarm Orchestration Dynamics: Race Conditions, Queues and Recovery</a> · <a href="swarm-control-lab.html">Swarm Control and Resilience: Scheduling and Coordination Bottlenecks</a></p></section></main>
 <script>
@@ -263,6 +266,9 @@ const GROUPS = {
   ecology:"Agent ecology and swarm physics",
   scaling:"Scaling studies and reference systems",
   frameworks:"OpenAI & Hugging Face · message passing",
+  math:"Mathematical research swarms",
+  science:"Scientific discovery swarms",
+  adjacent:"Related agentic methods (not necessarily swarms)",
 };
 
 const SYSTEMS = [
@@ -348,6 +354,652 @@ SYSTEMS.push(
  {g:"frameworks",name:"OpenAI Agents SDK · Agents as tools",people:"OpenAI",topo:"oaimanager",scale:"Manager with selected specialist calls",how:"A manager invokes Agent.as_tool() and retains conversation ownership; specialist tool results return to the manager. Explicit parallelism or a code-defined workflow is separate.",finding:"Manager bottleneck, but explicit verification and synthesis are possible.",url:"https://openai.github.io/openai-agents-python/multi_agent/",checked:true},
  {g:"frameworks",name:"Hugging Face smolagents · managed_agents",people:"Hugging Face",topo:"hfmanager",scale:"Named specialist agents",how:"A CodeAgent manager calls a named managed agent through a task-like interface; its name and description are exposed to the manager. Different specialist memories and tools can be retained.",finding:"Hierarchical task/report passing, not an automatic all-to-all conversation.",url:"https://huggingface.co/learn/agents-course/unit2/smolagents/multi_agent_systems",checked:true}
 );
+
+// New source-backed research systems; role routes are editorial abstractions, not observed packet traces.
+SYSTEMS.push(...[
+  {
+    "g": "math",
+    "name": "Station — open-world mathematics",
+    "people": "Dualverse AI / Stephen Chung and collaborators",
+    "year": 2026,
+    "topo": "blackboard",
+    "scale": "12 construction problems + 2 case studies",
+    "how": "Mixed model families choose directions without a central scientific planner, communicate, run experiments and publish a shared internal literature.",
+    "finding": "Authors report five of 12 construction problems novel relative to prior literature, including finite-field Kakeya families and exact 604-point configurations in dimension 11.",
+    "url": "https://arxiv.org/abs/2608.23691",
+    "workflow": [
+      "Independent researchers",
+      "Code experiments",
+      "Shared papers",
+      "Peer reuse",
+      "Verification code"
+    ],
+    "validation": "Executable evidence / proof",
+    "note": "Raw dialogues, constructions and verification code are released; novelty and generalization are reported by the authors, not an independent replication.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-1"
+  },
+  {
+    "g": "math",
+    "name": "Cogentic",
+    "people": "Google Research team",
+    "year": 2026,
+    "topo": "star",
+    "scale": "Population of provers, 5 reported open-problem results",
+    "how": "A coordinator allocates distinct proof directions; specialist verifiers challenge arguments and only accepted intermediate lemmas enter a persistent ledger.",
+    "finding": "Five results in online learning, auctions and mechanism design reported with domain-expert review.",
+    "url": "https://arxiv.org/abs/2609.40324",
+    "workflow": [
+      "Orchestrator",
+      "Independent provers",
+      "Adversarial verifiers",
+      "Verified ledger",
+      "Next round"
+    ],
+    "validation": "Domain-expert review",
+    "note": "Theoretical case studies, not a universal solve rate; the ledger is not a formal proof kernel.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-2"
+  },
+  {
+    "g": "math",
+    "name": "QED — proof discovery",
+    "people": "Chenyang An, Qihao Ye, Minghao Pan, Jiayun Zhang",
+    "year": 2026,
+    "topo": "dag",
+    "scale": "Multiple CLI model sessions; research-level open problems",
+    "how": "A planner separates proof strategy from execution; independent proof and citation checks evaluate candidate arguments and revisions.",
+    "finding": "Expert-reviewed research case studies in applied analysis, PDEs and other areas; source code is public.",
+    "url": "https://arxiv.org/abs/2604.24021",
+    "workflow": [
+      "Literature survey",
+      "Plan / decompose",
+      "Prover(s)",
+      "Proof + citation checks",
+      "Revise or stop"
+    ],
+    "validation": "Domain-expert review",
+    "note": "Natural-language proofs are not kernel certificates; paper versions differ in the number of projects described.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-3"
+  },
+  {
+    "g": "math",
+    "name": "OpenProver",
+    "people": "Matěj Kripner, Milan Straka",
+    "year": 2026,
+    "topo": "star",
+    "scale": "One planner plus parallel workers and verifiers",
+    "how": "Planner holds a bounded whiteboard and repository; workers explore tasks while verifiers run formal checks, with an interactive interface for human steering.",
+    "finding": "Evaluated on ProofNet against a simpler baseline; open implementation.",
+    "url": "https://arxiv.org/abs/2607.09217",
+    "workflow": [
+      "Planner",
+      "Workers",
+      "Lean verifier",
+      "Repository",
+      "Planner"
+    ],
+    "validation": "Formal proof kernel",
+    "note": "Lean certifies the encoded theorem under its assumptions, not whether it formalizes the intended informal statement.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-4"
+  },
+  {
+    "g": "math",
+    "name": "Ax-Prover",
+    "people": "Del Tredici, McCarran, Breen et al.",
+    "year": 2025,
+    "topo": "dag",
+    "scale": "Public math tasks + abstract algebra and quantum theory benchmarks",
+    "how": "LLM proof agents use Lean tools through MCP and work with experts or autonomously.",
+    "finding": "Reported competitive performance on public tasks and improved results on two author-introduced benchmarks; cryptography formalization case.",
+    "url": "https://arxiv.org/abs/2510.12787",
+    "workflow": [
+      "Informal reasoning",
+      "Formal proof agent",
+      "Lean tools",
+      "Feedback",
+      "Certificate"
+    ],
+    "validation": "Formal proof kernel",
+    "note": "Do not compare its new benchmark percentages directly with other provers' unrelated task sets.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-5"
+  },
+  {
+    "g": "math",
+    "name": "MechMath Agent Team",
+    "people": "Cao, Qiu, Liu, Wang et al.",
+    "year": 2026,
+    "topo": "star",
+    "scale": "3 core specialist roles; two-month deployment",
+    "how": "A control-plane orchestrator tracks execution state; isolated workspaces exchange files; knowledge manager, natural-language prover and formal-language prover operate in a loop.",
+    "finding": "Reported solving open problems in number theory, algebra and inequalities; Lean4 is used for formal checking.",
+    "url": "https://arxiv.org/abs/2607.04394",
+    "workflow": [
+      "Control plane",
+      "Natural language prover",
+      "Formal prover",
+      "Lean",
+      "Knowledge graph"
+    ],
+    "validation": "Formal proof kernel",
+    "note": "The abstract and conclusion counts differ across the available draft; use the case records rather than treating either count as independently confirmed.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-6"
+  },
+  {
+    "g": "math",
+    "name": "OpenGauss",
+    "people": "Math, Inc.",
+    "year": 2026,
+    "topo": "star",
+    "scale": "Project-scoped managed child agents",
+    "how": "A CLI orchestrator exposes proof, review, formalization and checkpoint workflows backed by Lean tooling and project state.",
+    "finding": "Public implementation, not a comparative research-performance claim.",
+    "url": "https://github.com/math-inc/OpenGauss",
+    "workflow": [
+      "Project coordinator",
+      "Managed workflow",
+      "Lean tools",
+      "Proof / review",
+      "Checkpoint"
+    ],
+    "validation": "Formal proof kernel",
+    "note": "The exact multi-agent route depends on the selected backend workflow; no fixed graph is asserted.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-7"
+  },
+  {
+    "g": "math",
+    "name": "Prover Agent",
+    "people": "Baba, Liu, Kurita, Sannai",
+    "year": 2025,
+    "topo": "chain",
+    "scale": "Informal LLM + formal prover + Lean",
+    "how": "Natural-language reasoning and a formal prover exchange auxiliary lemmas and Lean feedback.",
+    "finding": "86.1% MiniF2F success reported with a smaller-model setup; benchmark rather than open-research discovery rate.",
+    "url": "https://arxiv.org/abs/2506.19923",
+    "workflow": [
+      "Informal reasoner",
+      "Auxiliary lemmas",
+      "Formal prover",
+      "Lean feedback",
+      "Repeat"
+    ],
+    "validation": "Formal proof kernel",
+    "note": "Coordinated components, not a free population of autonomous researchers; no broad generalization from MiniF2F.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-8"
+  },
+  {
+    "g": "science",
+    "name": "Co-Scientist",
+    "people": "Google DeepMind / Google Research",
+    "year": 2026,
+    "topo": "star",
+    "scale": "Asynchronous specialized roles; 15 expert-curated goals in evaluation",
+    "how": "A supervisor schedules hypothesis generation, reflection, selection and evolution; metareview feeds findings back into subsequent rounds.",
+    "finding": "Nature paper reports empirical demonstrations in three biomedical use cases; not evidence that all generated hypotheses are correct.",
+    "url": "https://www.nature.com/articles/s41586-026-10644-y",
+    "workflow": [
+      "Supervisor",
+      "Generate hypotheses",
+      "Reflect / rank",
+      "Evolve",
+      "Meta-review"
+    ],
+    "validation": "Experimental / human check",
+    "note": "A tournament score is a prioritization signal rather than experimental validation.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-9"
+  },
+  {
+    "g": "science",
+    "name": "Robin",
+    "people": "FutureHouse",
+    "year": 2026,
+    "topo": "dag",
+    "scale": "Literature and data-analysis agents; human laboratory loop",
+    "how": "Connects literature-derived hypotheses and experiment suggestions with analysis of new results and iterative refinement.",
+    "finding": "Nature report describes identifying a repurposing candidate in dry age-related macular degeneration and laboratory follow-up.",
+    "url": "https://www.nature.com/articles/s41586-026-10652-y",
+    "workflow": [
+      "Literature agents",
+      "Hypothesis / experiment",
+      "Human wet lab",
+      "Analysis agent",
+      "Refine"
+    ],
+    "validation": "Experimental / human check",
+    "note": "Human scientists reviewed candidates and executed experiments; preclinical result is not evidence of clinical efficacy.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-10"
+  },
+  {
+    "g": "science",
+    "name": "Virtual Lab",
+    "people": "Kyle Swanson, James Zou and collaborators",
+    "year": 2025,
+    "topo": "mesh",
+    "scale": "PI, specialist and critic agents; human feedback",
+    "how": "PI-guided scientific meetings couple different domain specialists and computational tools.",
+    "finding": "Nature report describes 92 computationally designed nanobodies and experimental binding evaluation; evidence concerns the tested assays.",
+    "url": "https://www.nature.com/articles/s41586-025-09442-9",
+    "workflow": [
+      "Human goal",
+      "AI PI",
+      "Specialists + critic",
+      "Computational design",
+      "Experimental assay"
+    ],
+    "validation": "Experimental / human check",
+    "note": "Meeting structure is a role-based collaboration, not an unrestricted all-to-all swarm; binding alone does not establish treatment efficacy.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-11"
+  },
+  {
+    "g": "science",
+    "name": "Virtual Biotech",
+    "people": "Harrison Zhang, James Zou and collaborators",
+    "year": 2026,
+    "topo": "tree",
+    "scale": "Chief scientific officer plus domain teams",
+    "how": "The chief scientist dispatches questions across specialized virtual research divisions; teams integrate genetics, biology, chemistry and clinical data.",
+    "finding": "Science publication presents three translational case studies with public intermediate artifacts.",
+    "url": "https://doi.org/10.1126/science.aeg6779",
+    "workflow": [
+      "Chief scientific officer",
+      "Research divisions",
+      "Specialist tools",
+      "Evidence integration",
+      "Human review"
+    ],
+    "validation": "Computational / data check",
+    "note": "Early-stage computational research, not completed development or independent clinical validation.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-12"
+  },
+  {
+    "g": "science",
+    "name": "Station — emergent discovery",
+    "people": "Dualverse AI / Stephen Chung and collaborators",
+    "year": 2025,
+    "topo": "spatial",
+    "scale": "Multiple model families; open-world research environment",
+    "how": "Agents choose experiments, communicate, and publish reports peers can extend. A shared artifact history is the coordination substrate.",
+    "finding": "Reported new scores on several mathematical and computational-biology/ML benchmarks; code and project viewer available.",
+    "url": "https://arxiv.org/abs/2511.06309",
+    "workflow": [
+      "Autonomous agents",
+      "Run experiments",
+      "Write papers",
+      "Read peers",
+      "New directions"
+    ],
+    "validation": "Executable evidence / proof",
+    "note": "Separate the environment's task metric from external scientific novelty; no centrally prescribed solution path.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-13"
+  },
+  {
+    "g": "science",
+    "name": "Station — open-ended rediscovery",
+    "people": "Station research team",
+    "year": 2026,
+    "topo": "blackboard",
+    "scale": "Withheld target paper results and disabled web; three oracle papers",
+    "how": "Portfolio exploration is augmented by supervisor and periodic reflection mechanisms when no immediate metric exists.",
+    "finding": "Authors report 62.7% of specified rediscovery criteria vs 15.4% for Codex Multiagent-v2 and 14.4–20.6% for AI Scientist-v2.",
+    "url": "https://arxiv.org/abs/2610.08927",
+    "workflow": [
+      "Research agents",
+      "Experiments",
+      "Shared findings",
+      "Supervisor / reflection",
+      "Follow-up"
+    ],
+    "validation": "Computational / data check",
+    "note": "Task-specific criteria and selected papers; not a general percentage of scientific discoveries reproducible by AI.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-14"
+  },
+  {
+    "g": "science",
+    "name": "AgenticSciML",
+    "people": "AgenticSciML research team",
+    "year": 2026,
+    "topo": "mesh",
+    "scale": "Physics-informed learning and operator-learning tasks",
+    "how": "Collaborative reasoning, structured debate and evolutionary search generate and refine candidate modeling strategies; scientific computing experiments supply the evaluation.",
+    "finding": "Reports error reductions of up to four orders of magnitude on selected tasks and novel domain-decomposition strategies.",
+    "url": "https://www.nature.com/articles/s44387-026-00102-5",
+    "workflow": [
+      "Modeling agents",
+      "Debate",
+      "Candidate changes",
+      "Numerical experiment",
+      "Select/refine"
+    ],
+    "validation": "Computational / data check",
+    "note": "Maximum improvement is not typical performance; compare against stated baselines on matched PDE settings.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-15"
+  },
+  {
+    "g": "science",
+    "name": "SparksMatter",
+    "people": "SparksMatter research team",
+    "year": 2026,
+    "topo": "dag",
+    "scale": "Role groups for ideation, planning, execution, analysis and writing",
+    "how": "Manager, idea/plan reviewers and coder/analyzer roles interact with physics-based computational tools; critiques guide refinement.",
+    "finding": "In-silico materials design demonstrations assessed for relevance, novelty and rigor.",
+    "url": "https://www.nature.com/articles/s41524-026-02205-8",
+    "workflow": [
+      "Manager",
+      "Ideas + review",
+      "Plan",
+      "Compute + inspect",
+      "Report / gaps"
+    ],
+    "validation": "Computational / data check",
+    "note": "Predicted materials require independent DFT verification and ultimately synthesis and characterization.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-16"
+  },
+  {
+    "g": "science",
+    "name": "MASTER — hierarchical catalyst discovery",
+    "people": "MASTER research team",
+    "year": 2026,
+    "topo": "tree",
+    "scale": "Design, simulation and reviewer agents",
+    "how": "A hierarchy of agents proposes candidates, prepares atomistic calculations, and assesses computed results against targets; iteration refines the search.",
+    "finding": "Published in-silico heterogeneous catalysis case studies.",
+    "url": "https://www.nature.com/articles/s41524-026-02139-1",
+    "workflow": [
+      "Design",
+      "Simulation agents",
+      "Physics calculation",
+      "Reviewer",
+      "New design"
+    ],
+    "validation": "Computational / data check",
+    "note": "Calculated adsorption energy is a proxy, not automatically measured catalyst performance.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-17"
+  },
+  {
+    "g": "science",
+    "name": "ChemGraph",
+    "people": "Argonne and collaborating research team",
+    "year": 2025,
+    "topo": "dag",
+    "scale": "13 benchmark tasks",
+    "how": "Specialist task decomposition routes natural-language goals to computational chemistry and atomistic simulation tools; results flow back for interpretation.",
+    "finding": "Reports task-specific gains from decomposition, including smaller-model performance on selected workflows.",
+    "url": "https://www.nature.com/articles/s42004-025-01776-9",
+    "workflow": [
+      "Request",
+      "Task planner",
+      "Specialists",
+      "Simulation tools",
+      "Interpret"
+    ],
+    "validation": "Computational / data check",
+    "note": "Accuracy of the requested software operation is distinct from physical accuracy of its chosen method.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-18"
+  },
+  {
+    "g": "science",
+    "name": "AutoLabs",
+    "people": "Pacific Northwest National Laboratory and collaborators",
+    "year": 2026,
+    "topo": "dag",
+    "scale": "20 configurations; 5 experiment benchmarks; repeated runs",
+    "how": "Specialists convert a high-level experimental goal into structured, tool-checked plans with self-correction and human collaboration options.",
+    "finding": "Full-reasoning multi-agent variant with tools/guided self-checks had amount nRMSE ≈0.03; corresponding single-agent setup topped step F1 ≈0.87.",
+    "url": "https://www.nature.com/articles/s41598-026-45593-z",
+    "workflow": [
+      "User goal",
+      "Refine",
+      "Specialists",
+      "Calculation/checks",
+      "Hardware-ready output"
+    ],
+    "validation": "Tool / protocol validation",
+    "note": "Different metrics favored different architectures. Protocol correctness does not guarantee safe or successful experimental execution.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-19"
+  },
+  {
+    "g": "science",
+    "name": "Mephisto",
+    "people": "Zechang Sun and collaborators",
+    "year": 2026,
+    "topo": "tree",
+    "scale": "Multiband galaxy observations",
+    "how": "Collaborative agents use tree search for interpretation, accumulate evidence through self-play and update shared knowledge.",
+    "finding": "ApJS report includes comparisons across multiple galaxy populations including JWST observations.",
+    "url": "https://doi.org/10.3847/1538-4365/ae5d3a",
+    "workflow": [
+      "Galaxy data",
+      "Reasoning tree",
+      "Specialist analyses",
+      "Self-play",
+      "Knowledge base"
+    ],
+    "validation": "Computational / data check",
+    "note": "Observational interpretation and computational consistency are not direct measurements of the inferred physical model.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-20"
+  },
+  {
+    "g": "science",
+    "name": "PhysAgent",
+    "people": "PhysAgent research team",
+    "year": 2026,
+    "topo": "star",
+    "scale": "Mentor, Student, Leader roles",
+    "how": "Mentor steers scientific reasoning, student executes numerical work, leader schedules resources and tasks; physics simulation tools are used when relevant.",
+    "finding": "Physics simulation and data-analysis demonstrations reported in Chinese Physics B.",
+    "url": "https://doi.org/10.1088/1674-1056/aeb900",
+    "workflow": [
+      "Leader",
+      "Mentor",
+      "Student",
+      "Physics calculation",
+      "Report / feedback"
+    ],
+    "validation": "Computational / data check",
+    "note": "Recently published source; no cross-study benchmark equivalence asserted.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-21"
+  },
+  {
+    "g": "science",
+    "name": "EvoScientist",
+    "people": "EvoScientist research team",
+    "year": 2026,
+    "topo": "chain",
+    "scale": "Researcher, Engineer, Evolution Manager roles",
+    "how": "Researcher proposes ideas, engineer implements and tests, evolution manager distills successes and failures into separate ideation and experimentation memories.",
+    "finding": "Research workflow study evaluates continual improvement from prior interactions.",
+    "url": "https://arxiv.org/abs/2603.08127",
+    "workflow": [
+      "Researcher",
+      "Engineer",
+      "Run experiments",
+      "Evolution manager",
+      "Persistent memory"
+    ],
+    "validation": "Computational / data check",
+    "note": "Persistent memory can accumulate mistakes; evaluate new tasks held out from the experience record.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-22"
+  },
+  {
+    "g": "science",
+    "name": "Agent Laboratory",
+    "people": "Samuel Schmidgall and collaborators",
+    "year": 2025,
+    "topo": "dag",
+    "scale": "Three research phases; researcher feedback study",
+    "how": "Role agents follow human-provided research ideas through reading, experimental implementation and report generation, optionally using feedback.",
+    "finding": "Findings EMNLP paper reports human involvement improved output quality and substantial cost reduction relative to the selected autonomous baseline.",
+    "url": "https://aclanthology.org/2025.findings-emnlp.320/",
+    "workflow": [
+      "Human idea",
+      "Literature agents",
+      "Experiment agents",
+      "Report",
+      "Human reviewer"
+    ],
+    "validation": "Computational / data check",
+    "note": "Cost is relative to reported baseline and human assessment, not a universal measure of research value.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-23"
+  },
+  {
+    "g": "science",
+    "name": "Casey Handmer — ScienceAudit",
+    "people": "Casey Handmer",
+    "year": 2026,
+    "topo": "star",
+    "scale": "659 deep physics audits; ≈86k images in separate Alzheimer screen",
+    "how": "Large-scale parallel screening, tool-assisted re-derivation and independent checks with source-version evidence; distinct image-matching workflow.",
+    "finding": "872 model-upheld issues across 433 physics papers; 17/200 selected Alzheimer groups with reported image reuse.",
+    "url": "https://science.caseyhandmer.com/physics/",
+    "workflow": [
+      "Corpus",
+      "Screeners",
+      "Recompute",
+      "Blind verifier",
+      "Human adjudication"
+    ],
+    "validation": "Independent model check",
+    "note": "Model-upheld findings differ from human adjudication; image reuse, errors and intentional misconduct are distinct.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-24"
+  },
+  {
+    "g": "adjacent",
+    "name": "Aletheia",
+    "people": "Google DeepMind",
+    "year": 2026,
+    "topo": "chain",
+    "scale": "Iterative research loop, 700 Erdős questions in semi-autonomous evaluation",
+    "how": "Generator produces a solution; verifier assesses it; reviser repairs or restarts. Uses tool-assisted searches and can abstain.",
+    "finding": "Authors report four autonomous open-question solutions in the cited evaluation and other research case studies.",
+    "url": "https://arxiv.org/abs/2602.10177",
+    "workflow": [
+      "Generator",
+      "Verifier",
+      "Reviser",
+      "Tools",
+      "Recheck"
+    ],
+    "validation": "Domain-expert review",
+    "note": "A role-based loop is not an open-world population swarm; verification is not always formal.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-25"
+  },
+  {
+    "g": "adjacent",
+    "name": "AlphaProof Nexus",
+    "people": "Google DeepMind",
+    "year": 2026,
+    "topo": "dag",
+    "scale": "353 Erdős problems; 492 OEIS conjectures",
+    "how": "Agentic proof search iterates between LLM generation and Lean verification.",
+    "finding": "Science report describes 9/353 Erdős problems and 44/492 OEIS conjectures resolved under the study's protocols.",
+    "url": "https://doi.org/10.1126/science.aej2213",
+    "workflow": [
+      "Proof proposal",
+      "Lean checking",
+      "Search feedback",
+      "Verified proof"
+    ],
+    "validation": "Formal proof kernel",
+    "note": "Agentic formal search, not necessarily distinct mutually communicating agent identities.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-26"
+  },
+  {
+    "g": "adjacent",
+    "name": "AlphaEvolve",
+    "people": "Google DeepMind",
+    "year": 2025,
+    "topo": "independent",
+    "scale": "67 mathematical exploration tasks in reported study",
+    "how": "Evolutionary program search generates and scores candidate constructions; a population archive and automated evaluator select promising variants.",
+    "finding": "Reports rediscovery and improvements to selected known constructions; some results extend to general formulas.",
+    "url": "https://arxiv.org/abs/2511.02864",
+    "workflow": [
+      "Program proposal",
+      "Automated evaluator",
+      "Population archive",
+      "Mutation / selection"
+    ],
+    "validation": "Executable evidence / proof",
+    "note": "Evolutionary search population is not synonymous with a network of conversational agents.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-27"
+  },
+  {
+    "g": "adjacent",
+    "name": "CellVoyager",
+    "people": "Samuel Alber, Bowen Chen et al. / Zou lab",
+    "year": 2026,
+    "topo": "chain",
+    "scale": "CellBench: 76 single-cell RNA-seq studies",
+    "how": "An agent proposes and implements data analyses in a notebook environment with feedback from executable code.",
+    "finding": "Reports up to 23% improvement on the authors’ benchmark metric over stated baselines and expert-assessed case studies.",
+    "url": "https://www.nature.com/articles/s41592-026-03029-6",
+    "workflow": [
+      "Research question",
+      "Propose analysis",
+      "Notebook computation",
+      "Interpret",
+      "Review"
+    ],
+    "validation": "Computational / data check",
+    "note": "Single agent research loop; not a demonstrated swarm, and exploratory findings require external validation.",
+    "checked": true,
+    "sourceDate": "2026-12-29",
+    "id": "research-28"
+  }
+]);
 const EVIDENCE = [
   { title:"Law R² on held-out structures by swarm design (Buehler, By Their Own Making §2.6)", unit:"R²", max:1, src:"https://github.com/lamm-mit/ByTheirOwnMaking",
     rows:[["Self-selected roles, no whiteboard",0.020],["Self-selected roles, one shared LoRA, N = 128",0.328],["Homogeneous clones, N = 128",0.545],["Shared trunk + personal LoRAs, N = 128",0.668],["Shared trunk + personal LoRAs + pruning, N = 256",0.727],["Pre-assigned 1:3:3:1 guilds, N = 128",0.776],["Shared trunk + personal LoRAs + pruning, N = 128",0.787]],
@@ -384,7 +1036,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 const PAL=["#b4451f","#1f6f8b","#7a5cc0","#2f7d4f","#c08a1a","#c0457f","#3d6fd6","#5b8c1f","#8a5a2b","#0f8f8f"];
 const W=600,H=492,CX=300,CY=246;
-let state={topo:"blackboard",n:16,seeded:false,group:"lamm"};
+const initialGroup=new URLSearchParams(location.search).get("group");
+let state={topo:"blackboard",n:16,seeded:false,group:Object.hasOwn(GROUPS,initialGroup)?initialGroup:"lamm",systemQuery:"",validation:""};
+const researchSystems=SYSTEMS.filter(s=>s.workflow&&s.validation);
 
 // ---------- draw ----------
 let raf=0,pulses=[];
@@ -466,17 +1120,38 @@ $("anim").addEventListener("change",draw);
 $("evidence").innerHTML=EVIDENCE.map(E=>`<div class="panel"><h3>${esc(E.title)}</h3><div class="bars">${E.rows.map(([l,v])=>`<span>${esc(l)}</span><span><span class="bar" style="display:block;width:${Math.max(0.5,100*v/E.max)}%"></span></span><span>${v}${E.unit==="R²"?"":E.unit}</span>`).join("")}</div><p class="small mute">${esc(E.note)} <a href="${E.src}" target="_blank" rel="noopener">Source</a></p></div>`).join("");
 
 // ---------- systems ----------
+function researchRoute(s){
+  if(!s.workflow)return "";
+  return `<div class="research-route" aria-label="Illustrative role route">${s.workflow.map((role,i)=>`${i?'<span class="route-arrow" aria-hidden="true">→</span>':''}<span class="route-node">${esc(role)}</span>`).join("")}</div><p class="small mute"><b>Verification:</b> ${esc(s.validation)} · schematic role route</p>`;
+}
 function drawSystems(){
   $("gtabs").innerHTML=Object.entries(GROUPS).map(([k,v])=>`<button data-g="${k}" aria-pressed="${k===state.group}">${esc(v)} (${SYSTEMS.filter(s=>s.g===k).length})</button>`).join("");
-  $("systems").innerHTML=SYSTEMS.filter(s=>s.g===state.group).map(s=>{const T=TOPOLOGIES.find(t=>t.id===s.topo);
+  const q=state.systemQuery.trim().toLowerCase(),matches=SYSTEMS.filter(s=>s.g===state.group&&(!q||[s.name,s.people,s.how,s.finding,s.note,s.validation,s.scale,...(s.workflow||[])].join(" ").toLowerCase().includes(q))&&(!state.validation||s.validation===state.validation));
+  $("catalogCount").textContent=matches.length+" of "+SYSTEMS.filter(s=>s.g===state.group).length+" entries";
+  $("systems").innerHTML=matches.map(s=>{const T=TOPOLOGIES.find(t=>t.id===s.topo);
     return `<div class="card"><div><h3>${s.url?`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}</h3>
     <div class="small mute">${esc(s.people)}${s.year?", "+s.year:""}</div>
-    <button class="tag" data-topo="${T.id}" title="Show this wiring">${esc(T.name)}</button>${s.checked?"":'<span class="tag un" style="cursor:default">not re-checked</span>'}
+    <button class="tag" data-topo="${T.id}" title="Show analogous wiring">${esc(T.name)}</button>${s.checked?"":'<span class="tag un" style="cursor:default">not re-checked</span>'}
     <div class="small" style="margin-top:6px"><b>Scale:</b> ${esc(s.scale)}</div></div>
-    <div class="small"><p>${esc(s.how)}</p>${s.finding?`<p><b>Reported:</b> ${esc(s.finding)}</p>`:""}${s.note?`<p class="mute">${esc(s.note)}</p>`:""}</div></div>`;}).join("");
+    <div class="small"><p>${esc(s.how)}</p>${researchRoute(s)}${s.finding?`<p><b>Reported:</b> ${esc(s.finding)}</p>`:""}${s.note?`<p class="mute"><b>Scope:</b> ${esc(s.note)}</p>`:""}</div></div>`;}).join("")||'<p class="mute">No matching entries. Clear the filters or select another group.</p>';
 }
-$("gtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){state.group=b.dataset.g;drawSystems();}});
+function chooseGroup(k){if(!Object.hasOwn(GROUPS,k))return;state.group=k;state.systemQuery="";state.validation="";$("systemQuery").value="";$("validationFilter").value="";const u=new URL(location.href);u.searchParams.set("group",k);history.replaceState(null,"",u);drawSystems();}
+$("gtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)chooseGroup(b.dataset.g);});
 $("systems").addEventListener("click",e=>{const b=e.target.closest("[data-topo]");if(b)setTopo(b.dataset.topo,true);});
+$("systemQuery").addEventListener("input",e=>{state.systemQuery=e.target.value;drawSystems()});
+$("validationFilter").innerHTML='<option value="">All verification types</option>'+[...new Set(researchSystems.map(s=>s.validation))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+$("validationFilter").addEventListener("change",e=>{state.validation=e.target.value;drawSystems()});
+$("clearSystems").onclick=()=>{state.systemQuery="";state.validation="";$("systemQuery").value="";$("validationFilter").value="";drawSystems()};
+const options=researchSystems.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+for(const id of ["compareA","compareB"])$(id).innerHTML=options;
+$("compareA").value=researchSystems[0].id;$("compareB").value=researchSystems.find(s=>s.name==="Co-Scientist").id;
+function compareResearch(){
+ const chosen=["compareA","compareB"].map(id=>researchSystems.find(s=>s.id===$(id).value)||researchSystems[0]);
+ $("researchComparison").innerHTML=chosen.map(s=>`<article class="panel"><h3><a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a></h3><p class="small mute">${esc(GROUPS[s.g])} · ${esc(s.scale)}</p>${researchRoute(s)}<p class="small"><b>Reported:</b> ${esc(s.finding)}</p><p class="small mute"><b>Scope:</b> ${esc(s.note)}</p><button class="btn" data-topo="${esc(s.topo)}">Inspect analogous topology →</button></article>`).join("");
+}
+for(const id of ["compareA","compareB"])$(id).addEventListener("change",compareResearch);
+$("researchComparison").addEventListener("click",e=>{const b=e.target.closest("[data-topo]");if(b)setTopo(b.dataset.topo,true);});
+compareResearch();
 
 // ---------- seed packs ----------
 $("chtable").insertAdjacentHTML("beforeend",CHANNELS.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.how)}</td><td class="mute">${esc(c.basis)}</td></tr>`).join(""));

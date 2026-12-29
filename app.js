@@ -5,7 +5,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
 const PAL=["#b4451f","#1f6f8b","#7a5cc0","#2f7d4f","#c08a1a","#c0457f","#3d6fd6","#5b8c1f","#8a5a2b","#0f8f8f"];
 const W=600,H=492,CX=300,CY=246;
-let state={topo:"blackboard",n:16,seeded:false,group:"lamm"};
+const initialGroup=new URLSearchParams(location.search).get("group");
+let state={topo:"blackboard",n:16,seeded:false,group:Object.hasOwn(GROUPS,initialGroup)?initialGroup:"lamm",systemQuery:"",validation:""};
+const researchSystems=SYSTEMS.filter(s=>s.workflow&&s.validation);
 
 // ---------- draw ----------
 let raf=0,pulses=[];
@@ -87,17 +89,38 @@ $("anim").addEventListener("change",draw);
 $("evidence").innerHTML=EVIDENCE.map(E=>`<div class="panel"><h3>${esc(E.title)}</h3><div class="bars">${E.rows.map(([l,v])=>`<span>${esc(l)}</span><span><span class="bar" style="display:block;width:${Math.max(0.5,100*v/E.max)}%"></span></span><span>${v}${E.unit==="R²"?"":E.unit}</span>`).join("")}</div><p class="small mute">${esc(E.note)} <a href="${E.src}" target="_blank" rel="noopener">Source</a></p></div>`).join("");
 
 // ---------- systems ----------
+function researchRoute(s){
+  if(!s.workflow)return "";
+  return `<div class="research-route" aria-label="Illustrative role route">${s.workflow.map((role,i)=>`${i?'<span class="route-arrow" aria-hidden="true">→</span>':''}<span class="route-node">${esc(role)}</span>`).join("")}</div><p class="small mute"><b>Verification:</b> ${esc(s.validation)} · schematic role route</p>`;
+}
 function drawSystems(){
   $("gtabs").innerHTML=Object.entries(GROUPS).map(([k,v])=>`<button data-g="${k}" aria-pressed="${k===state.group}">${esc(v)} (${SYSTEMS.filter(s=>s.g===k).length})</button>`).join("");
-  $("systems").innerHTML=SYSTEMS.filter(s=>s.g===state.group).map(s=>{const T=TOPOLOGIES.find(t=>t.id===s.topo);
+  const q=state.systemQuery.trim().toLowerCase(),matches=SYSTEMS.filter(s=>s.g===state.group&&(!q||[s.name,s.people,s.how,s.finding,s.note,s.validation,s.scale,...(s.workflow||[])].join(" ").toLowerCase().includes(q))&&(!state.validation||s.validation===state.validation));
+  $("catalogCount").textContent=matches.length+" of "+SYSTEMS.filter(s=>s.g===state.group).length+" entries";
+  $("systems").innerHTML=matches.map(s=>{const T=TOPOLOGIES.find(t=>t.id===s.topo);
     return `<div class="card"><div><h3>${s.url?`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a>`:esc(s.name)}</h3>
     <div class="small mute">${esc(s.people)}${s.year?", "+s.year:""}</div>
-    <button class="tag" data-topo="${T.id}" title="Show this wiring">${esc(T.name)}</button>${s.checked?"":'<span class="tag un" style="cursor:default">not re-checked</span>'}
+    <button class="tag" data-topo="${T.id}" title="Show analogous wiring">${esc(T.name)}</button>${s.checked?"":'<span class="tag un" style="cursor:default">not re-checked</span>'}
     <div class="small" style="margin-top:6px"><b>Scale:</b> ${esc(s.scale)}</div></div>
-    <div class="small"><p>${esc(s.how)}</p>${s.finding?`<p><b>Reported:</b> ${esc(s.finding)}</p>`:""}${s.note?`<p class="mute">${esc(s.note)}</p>`:""}</div></div>`;}).join("");
+    <div class="small"><p>${esc(s.how)}</p>${researchRoute(s)}${s.finding?`<p><b>Reported:</b> ${esc(s.finding)}</p>`:""}${s.note?`<p class="mute"><b>Scope:</b> ${esc(s.note)}</p>`:""}</div></div>`;}).join("")||'<p class="mute">No matching entries. Clear the filters or select another group.</p>';
 }
-$("gtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){state.group=b.dataset.g;drawSystems();}});
+function chooseGroup(k){if(!Object.hasOwn(GROUPS,k))return;state.group=k;state.systemQuery="";state.validation="";$("systemQuery").value="";$("validationFilter").value="";const u=new URL(location.href);u.searchParams.set("group",k);history.replaceState(null,"",u);drawSystems();}
+$("gtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)chooseGroup(b.dataset.g);});
 $("systems").addEventListener("click",e=>{const b=e.target.closest("[data-topo]");if(b)setTopo(b.dataset.topo,true);});
+$("systemQuery").addEventListener("input",e=>{state.systemQuery=e.target.value;drawSystems()});
+$("validationFilter").innerHTML='<option value="">All verification types</option>'+[...new Set(researchSystems.map(s=>s.validation))].sort().map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+$("validationFilter").addEventListener("change",e=>{state.validation=e.target.value;drawSystems()});
+$("clearSystems").onclick=()=>{state.systemQuery="";state.validation="";$("systemQuery").value="";$("validationFilter").value="";drawSystems()};
+const options=researchSystems.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+for(const id of ["compareA","compareB"])$(id).innerHTML=options;
+$("compareA").value=researchSystems[0].id;$("compareB").value=researchSystems.find(s=>s.name==="Co-Scientist").id;
+function compareResearch(){
+ const chosen=["compareA","compareB"].map(id=>researchSystems.find(s=>s.id===$(id).value)||researchSystems[0]);
+ $("researchComparison").innerHTML=chosen.map(s=>`<article class="panel"><h3><a href="${s.url}" target="_blank" rel="noopener">${esc(s.name)}</a></h3><p class="small mute">${esc(GROUPS[s.g])} · ${esc(s.scale)}</p>${researchRoute(s)}<p class="small"><b>Reported:</b> ${esc(s.finding)}</p><p class="small mute"><b>Scope:</b> ${esc(s.note)}</p><button class="btn" data-topo="${esc(s.topo)}">Inspect analogous topology →</button></article>`).join("");
+}
+for(const id of ["compareA","compareB"])$(id).addEventListener("change",compareResearch);
+$("researchComparison").addEventListener("click",e=>{const b=e.target.closest("[data-topo]");if(b)setTopo(b.dataset.topo,true);});
+compareResearch();
 
 // ---------- seed packs ----------
 $("chtable").insertAdjacentHTML("beforeend",CHANNELS.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.how)}</td><td class="mute">${esc(c.basis)}</td></tr>`).join(""));

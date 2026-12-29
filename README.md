@@ -106,3 +106,7 @@ CI keeps the mathematical tests separate from offline-bundle verification. The b
 ## Scientific audit swarms (Casey Handmer case study)
 
 [Open the audit swarm](https://inquilinekea.github.io/swarm-topology-atlas/science-audit.html). Source-linked reported astrophysics and Alzheimer’s screening measurements, independent verification architecture, citation-copying example and an interactive hypothetical confusion-matrix / review-capacity model. This page is a self-contained HTML lesson (except optional related-project footer); keep it beside the offline atlas for navigation. It does not adjudicate named cases or estimate research fraud prevalence.
+
+## Research swarm catalog
+
+28 newly source-linked examples as of December 29, 2026: 8 formal and natural-language math systems, 16 scientific research systems, and 4 adjacent agentic methods labeled separately. [Mathematics](https://inquilinekea.github.io/swarm-topology-atlas/?group=math#systems-catalog) · [Science](https://inquilinekea.github.io/swarm-topology-atlas/?group=science#systems-catalog) · [Compare role workflows](https://inquilinekea.github.io/swarm-topology-atlas/#research-compare). The role sequence and idealized graph are explanatory abstractions, not raw message traces. Evaluation outcomes cannot be compared as universal scores.
