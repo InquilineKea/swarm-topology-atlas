@@ -75,6 +75,7 @@ table{table-layout:auto}td,th{overflow-wrap:anywhere}.panel{min-width:0}.tlist b
 <p class="lede">How agent swarms are wired, how each wiring scales with the number of agents, and who uses which: Markus Buehler's lab at MIT, the Swarms framework, and the people studying swarms as ecologies. The last section is a seed-pack generator for giving each subagent rare context so the swarm does not converge on the obvious answer.</p>
 
 <div class="panel" style="margin:18px 0;background:var(--wash);border-left:4px solid var(--acc2)"><h2 style="margin:0 0 8px">New: executable swarm topology laboratory</h2><p>Explore exact wiring, reachability matrices, message-passing protocols, Laplacian spectra, Hodge decomposition, hub removal, directed diffusion and a reproducible rare-context sharing experiment.</p><p><a class="btn" href="swarm-topology-lab.html" style="font-size:15px;font-weight:700">Open the interactive laboratory →</a> <a href="swarm-como-lab.html" class="lab-cta">Train your swarm · CoMO →</a> &nbsp; <a href="swarm-topology-lab.html?topo=oaihandoff">OpenAI Swarm</a> · <a href="swarm-topology-lab.html?topo=oaimanager">Agents SDK manager</a> · <a href="swarm-topology-lab.html?topo=hfmanager">Hugging Face smolagents</a></p></div>
+<section class="panel" style="margin:18px 0;background:linear-gradient(135deg,var(--wash),var(--panel));border-left:4px solid var(--acc)"><p class="small mute" style="font-weight:700;letter-spacing:.06em">REAL-WORLD RESEARCH AUDIT · CASEY HANDMER</p><h2 style="margin:4px 0 8px">Scientific audit swarms: verifying the published record</h2><p>158,059 papers mapped, 659 deeply reviewed, 872 model-upheld errors in 433 papers; a separate Alzheimer’s image screen reported reuse in 17 of 200 selected research groups. Explore the evidence pipeline, reviewer independence, citation propagation and the difference between a flag and a finding.</p><p><a class="btn" style="font-weight:700;font-size:15px" href="science-audit.html">Explore the audit swarm and calibration sandbox →</a> <a href="https://science.caseyhandmer.com/physics/">Original physics audit</a> · <a href="https://science.caseyhandmer.com/alzheimers/">Alzheimer’s audit</a></p></section>
 <h2>Topology explorer</h2>
 <p class="lede">Pick a wiring and drag the primary-agent count. Managers can add an agent; shared boards, selectors and world artifacts are non-agent vertices. Single arrows are allowed one-way message arcs; plain links have both directions. Exact values are computed from the displayed graph.</p>
 <div class="grid">
@@ -509,5 +510,6 @@ drawList();drawSystems();pack();draw();
 })();
 
 </script>
-</body>
+    <script src="related.js" defer></script>
+  </body>
 </html>

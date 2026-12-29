@@ -102,3 +102,7 @@ git diff --stat
 `--check` is read-only and names every missing/stale output and its input dependencies. `python3 build.py --manifest` lists every source and output in machine-readable form. Commit changed generated editions together with their source changes.
 
 CI keeps the mathematical tests separate from offline-bundle verification. The bundle regression tests deliberately exercise a stale harness, a missing output, and a missing required stylesheet include in isolated temporary fixtures. The regular build renders all seven editions before writing any output; it refuses missing or duplicate required include tags rather than silently publishing an incomplete set. Browser-only smoke tests remain under `tests/browser/` and are not accidentally run in headless Node CI.
+
+## Scientific audit swarms (Casey Handmer case study)
+
+[Open the audit swarm](https://inquilinekea.github.io/swarm-topology-atlas/science-audit.html). Source-linked reported astrophysics and Alzheimer’s screening measurements, independent verification architecture, citation-copying example and an interactive hypothetical confusion-matrix / review-capacity model. This page is a self-contained HTML lesson (except optional related-project footer); keep it beside the offline atlas for navigation. It does not adjudicate named cases or estimate research fraud prevalence.

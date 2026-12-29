@@ -1,0 +1,14 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const html = fs.readFileSync(require('node:path').join(__dirname,'../science-audit.html'),'utf8');
+const script = html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
+const nodes={};const defaults={n:20000,p:2,s:80,f:5,vt:85,vf:8,cap:250};
+const doc={getElementById(id){return nodes[id]??=( {value:defaults[id]??0,style:{},textContent:'',addEventListener(){}} );}};
+const ctx={document:doc,console};vm.createContext(ctx);vm.runInContext(script,ctx);
+const funnel=(...x)=>ctx.auditFunnel(...x);
+test('auditing expected counts and conditional-verifier math',()=>{const x=funnel(20000,.02,.8,.05,.85,.08,250);assert.equal(x.trueFlags,320);assert.equal(x.falseFlags,980);assert.equal(x.trueUpheld,272);assert.ok(Math.abs(x.falseUpheld-78.4)<1e-8);assert.ok(Math.abs(x.upheldPPV-.77625570776)<1e-8);assert.ok(Math.abs(x.backlog-100.4)<1e-8);assert.equal(x.recall,.68);});
+test('zero flags, zero capacity and correlated verification',()=>{const z=funnel(1000,0,1,0,1,1,0);assert.equal(z.upheldPPV,null);assert.equal(z.backlog,0);const low=funnel(20000,.02,.8,.05,.85,.02,250);const high=funnel(20000,.02,.8,.05,.85,.7,250);assert.ok(high.upheldPPV<low.upheldPPV);assert.ok(high.backlog>low.backlog);assert.equal(funnel(1000,.5,1,1,1,1,0).backlog,1000);});
+test('actual sandbox presets update captions and backlog',()=>{nodes.echo.onclick();assert.equal(nodes.vf.value,70);assert.match(nodes.interpret.textContent,/hypothetical scenario/);const echo=nodes.precision.textContent;nodes.blind.onclick();assert.notEqual(echo,nodes.precision.textContent);nodes.reset.onclick();assert.equal(nodes.vf.value,8);assert.match(nodes.precision.textContent,/77.6%/);});
+test('study evidence remains clearly labeled and links original sources',()=>{for(const needle of ['158,059','872','17 / 200','model-upheld','not a measured fraud prevalence','Every input is hypothetical','https://science.caseyhandmer.com/physics/method','https://science.caseyhandmer.com/alzheimers/'])assert.ok(html.includes(needle),needle);});
