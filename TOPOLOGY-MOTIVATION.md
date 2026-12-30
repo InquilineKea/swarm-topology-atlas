@@ -8,7 +8,7 @@
 
 ## Adaptive difficulty (lightly edited for clarity)
 
-> Didn't the original Encyclopedia of Life have adaptive difficulty explanations? It was a kludgy implementation, but now swarms make this way better than before.
+> Didn't the original Encyclopedia of Life have adaptive difficulty explanations? It was a kludgy implementation, but now swarms make it way easier than before.
 
 ## Original motivation (verbatim)
 
