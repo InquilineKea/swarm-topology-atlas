@@ -1,5 +1,11 @@
 # Swarm topology atlas
 
+> **The main point:** Agent swarms help create branches to make the human understand most efficiently/adaptively (like a panel of advisers to a president).
+>
+> Alex K. Chen
+
+**[Try the branches: making agents scale to human attention](https://inquilinekea.github.io/swarm-topology-atlas/agents-scale-to-human-attention.html)**
+
 **[Topology motivation: human attention and learnable joint representations](https://inquilinekea.github.io/swarm-topology-atlas/human-attention-topology.html)** · [Original quote and motivation document](TOPOLOGY-MOTIVATION.md).
 
 Interactive catalog of agent-swarm orchestration topologies: how each is wired, how its link count scales with the number of agents, and which systems use it (Markus Buehler's LAMM lab at MIT, the Swarms framework, agent-ecology work such as isingslop, and scaling studies such as MacNet).
