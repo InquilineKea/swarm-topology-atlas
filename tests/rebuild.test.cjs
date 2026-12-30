@@ -1,0 +1,18 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),R=require('../rebuild-core.js');
+const near=(a,b,e=1e-9)=>assert.ok(Math.abs(a-b)<e,`${a} vs ${b}`);
+const rng=seed=>()=>{seed=seed*16807%2147483647;return seed/2147483647};
+const original=[0,.8,1.2,1.6,.3,1.3,1.8,3];
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+test('the cube on the original page: interactions, flip and exact reconstruction',()=>{const [p,q]=R.interactions(original);near(p,-.4);near(q,.2);assert.equal(R.flips(original),true);R.compose(R.walsh(original)).forEach((v,i)=>near(v,original[i]))});
+test('page figures for how much of the visible variation carries the flip',()=>{assert.deepEqual(R.LEVELS.map(l=>(100*R.flipShare(R.view(original,l))).toFixed(1)),['0.8','2.8','14.1'])});
+test('setting main effects aside never changes an interaction',()=>{const r=rng(7);for(let n=0;n<200;n++){const y=R.makeCube(r);for(const l of R.LEVELS){const v=R.view(y,l);R.interactions(v).forEach((j,i)=>near(j,R.interactions(y)[i]));near(R.walsh(v).A,R.walsh(y).A*(1-l))}}});
+test('generated cubes stay on the 0-5 scale and flip about half the time',()=>{const r=rng(11);let f=0;for(let n=0;n<2000;n++){const y=R.makeCube(r);assert.ok(Math.min(...y)>=-1e-9&&Math.max(...y)<=5+1e-9);R.interactions(y).forEach(j=>assert.ok(Math.abs(j)>=.8-1e-9));f+=R.flips(y)}assert.ok(f>900&&f<1100)});
+test('survival is 1 for a perfect rebuild, 0 for a flat one, and isolates a lost interaction',()=>{const r=rng(3),make=fn=>Array.from({length:12},()=>{const shown=R.makeCube(r);return {level:0,shown,rebuilt:fn(shown),effort:3}});
+  const row=t=>Object.fromEntries(R.summarize(t)[0].spectrum.map(x=>[x.id,x.r]));
+  Object.values(row(make(y=>y))).forEach(v=>near(v,1));Object.values(row(make(()=>Array(8).fill(2.5)))).forEach(v=>near(v,0));
+  const additive=make(y=>{const k=R.walsh(y);k.AB=k.ABC=0;return R.compose(k)}),s=row(additive);near(s.A,1);near(s.flip,0);assert.equal(R.summarize(additive)[0].kept,0)});
+test('blocks contain every branch once',()=>{const r=rng(5);for(let i=0;i<30;i++)assert.deepEqual(R.shuffle(R.LEVELS,r).sort(),[0,.5,1])});
+test('fully set-aside main effects are reported as not tested',()=>{const y=R.view(R.makeCube(rng(9)),1),s=R.summarize([{level:1,shown:y,rebuilt:y,effort:1}])[2];assert.deepEqual(s.spectrum.filter(x=>x.r===null).map(x=>x.id),['A','B','C'])});
+test('branch page repeats the original quotations word for word, and the two pages link to each other',()=>{const page=read('agents-scale-to-human-attention.html'),source=read('human-attention-topology.html');
+  const quotes=[...page.matchAll(/<p data-source="original">([\s\S]*?)<\/p>/g)].map(m=>m[1]);assert.ok(quotes.length>=6);for(const q of quotes)assert.ok(source.includes(q),q.slice(0,60));
+  assert.ok(page.includes('href="human-attention-topology.html"'));assert.ok(source.includes('href="agents-scale-to-human-attention.html"'))});

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Making agents scale to human attention — Alex K. Chen</title>
+<meta name="description" content="A branch of Human attention is a swarm topology problem: show the same evidence with different covariances, have a person rebuild it, and see what survived.">
+<link rel="canonical" href="https://inquilinekea.github.io/swarm-topology-atlas/agents-scale-to-human-attention.html">
+<style>
+:root{color-scheme:dark;--bg:#0e1720;--ink:#e9eef2;--mute:#a9bdc9;--rule:#355062;--p:#173043;--teal:#86e3ce;--gold:#f7c47b;--lav:#b2b9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100% - 36px,860px);margin:auto;padding:28px 0 64px}
+a{color:var(--teal);text-underline-offset:3px}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.88rem}nav a{padding:6px 0}
+h1{font:600 clamp(2.2rem,7vw,3.7rem)/1.06 Georgia,serif;letter-spacing:-.03em;margin:34px 0 14px;text-wrap:balance}
+h2{font:550 clamp(1.5rem,4vw,2.05rem)/1.22 Georgia,serif;margin:0 0 12px;text-wrap:balance}
+h3{font-size:1.06rem;line-height:1.4;margin:0 0 8px}
+p{margin:0 0 14px}section{border-top:1px solid var(--rule);padding:32px 0 20px}
+.sub{color:var(--mute);font-size:1.08rem;max-width:38em}.small{font-size:.88rem;color:var(--mute)}
+blockquote{margin:0 0 14px;padding:2px 0 2px 18px;border-left:4px solid var(--teal);font:1.12rem/1.6 Georgia,serif}
+blockquote p{margin:0 0 10px}blockquote p:last-child{margin:0}
+.lead{margin:26px 0 30px;font-size:1.25rem}.lead p:last-child{font-size:1.55rem;line-height:1.35;color:var(--teal)}
+.point{padding:20px 0 8px}.point+.point{border-top:1px dashed var(--rule)}
+button,select{font:inherit;color:var(--ink);background:#1d3a4c;border:1px solid #5b7f90;border-radius:8px;min-height:46px;padding:8px 16px}
+button{cursor:pointer}button:hover{background:#26495d}button.go{background:var(--teal);color:#0b1a20;border-color:var(--teal);font-weight:650}button.go:hover{background:#a5efdf}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
+#lab{background:var(--p);border:1px solid var(--rule);border-radius:12px;padding:16px;margin:18px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+#task{font-weight:600;margin:0 0 4px;min-height:3.3em}#clock{height:5px;background:#0f2230;border-radius:3px;overflow:hidden;margin:0 0 12px}#clock i{display:block;height:100%;width:0;background:var(--gold)}
+#panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.panel h3{text-align:center;margin:0 0 6px;font-size:.98rem}
+.cols{position:relative;display:grid;grid-template-columns:1fr 1fr .22fr 1fr 1fr;gap:3px;height:230px;border-bottom:1px solid #7d99a7}
+.cols::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #5f7d8d}
+.col{position:relative;border-radius:4px}.gap{pointer-events:none}
+.col i{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 0 0;background:var(--lav)}.col.b1 i{background:var(--teal)}
+.col u{position:absolute;left:-1px;right:-1px;height:0;border-top:4px solid var(--gold)}
+.set .col{cursor:ns-resize;touch-action:none;background:#0f223066}.set .col.untouched i{background:none;border:2px dashed #7d99a7;border-bottom:0}
+.axis{display:grid;grid-template-columns:1fr .11fr 1fr;text-align:center;font-size:.86rem;color:var(--mute);padding-top:4px}.axis span:last-child{grid-column:3}
+.key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.86rem;color:var(--mute);margin:12px 0 0}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;background:var(--lav)}.key .k1 i{background:var(--teal)}.key .kt i{background:var(--gold);height:4px;vertical-align:4px}
+#aside{font-size:.9rem;color:var(--mute);margin:10px 0 0;min-height:3.2em}
+#controls{margin-top:12px;min-height:104px}#effort{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}#effort button{padding:8px 0}
+.ends{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute);margin-top:4px}
+#msg{margin:0 0 10px}.warn{color:var(--gold)}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin:16px 0}
+.branch h3{margin:0}.branch dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0 0;font-size:.88rem;color:var(--mute)}.branch dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:5.6em 1fr 3.1em;gap:8px;align-items:center;font-size:.86rem;margin-top:7px}.bar .track{position:relative;height:14px;background:#0f2230;border-radius:3px}.bar .track b{position:absolute;left:0;top:0;bottom:0;background:#5f8ea3;border-radius:3px}.bar.flip .track b{background:var(--gold)}.bar.flip{font-weight:650}.bar .track::after{content:"";position:absolute;left:66.667%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+ol{padding-left:1.3em}li{margin-bottom:10px}details{border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin:14px 0}summary{cursor:pointer;color:var(--teal);font-weight:600;padding:4px 0}details p:first-of-type{margin-top:10px}
+.formula{font:1rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--lav);overflow-wrap:anywhere}
+textarea{width:100%;min-height:110px;margin-top:10px;background:#0f2230;color:var(--ink);border:1px solid var(--rule);border-radius:8px;font:.8rem/1.4 ui-monospace,monospace;padding:10px}
+footer{border-top:1px solid var(--rule);padding-top:18px;color:var(--mute);font-size:.88rem}
+@media(max-width:420px){main{width:calc(100% - 28px)}#lab{margin:18px -6px;padding:14px 10px}#panels{gap:24px}}
+</style></head><body><main>
+<nav aria-label="Site"><a href="human-attention-topology.html">← Human attention is a swarm topology problem</a><a href="./">Swarm Topology Atlas</a><a href="https://inquilinekea.github.io/molecular-epistasis-lab-public/#design-motivation">Epistasis explorer</a></nav>
+<h1>Making agents scale to human attention</h1>
+<p class="sub">Agents only add to human attention if what they find survives the trip into a person's head. This branch turns that into something you can try and measure.</p>
+<blockquote class="lead"><p data-source="original">Um the swarm should independently vary HOW it presents its different axis of presenting information to the user and THEN notice which way of presenting information to the user (include estimated cognitive demand by seeing how the user's brain responds most robustly (with highest dynamical adaptation and resilience) ) results in the user most smartly implementing the presentation for their decisions</p><p data-source="original">That's how to scale human attention</p></blockquote>
+<p class="small">Passages with a teal line are Alex K. Chen's own words. Everything else here is AI-assisted. The test runs in this tab, and nothing you do in it is sent or stored.</p>
+
+<section aria-labelledby="t"><h2 id="t">Look, then rebuild it from memory</h2>
+<p>You'll see eight bars for a few seconds. They disappear, and you put them back. The numbers are invented.</p>
+<p><strong>What to look for:</strong> in each panel, B changes the bar height once at A = 0 and once at A = 1. The gap between those two changes is the A×B interaction. Sometimes switching C on flips its direction.</p>
+<p>There are three branches. Each shows the same kind of evidence with a different amount of the main effects set aside, so the bars covary differently while every interaction stays the same size.</p>
+<div id="lab"><div class="row between small"><span id="where">Not started</span><label>Look time <select id="look"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="15">15 s</option></select></label></div>
+<p id="task" aria-live="polite">Press start when you're ready to look.</p><div id="clock" aria-hidden="true"><i></i></div>
+<div id="panels"></div>
+<div class="key"><span><i></i>B = 0</span><span class="k1"><i></i>B = 1</span><span class="kt" id="ktruth" hidden><i></i>What you were shown</span></div>
+<p id="aside"></p>
+<div id="controls"><p id="msg" aria-live="polite" aria-atomic="true"></p><button class="go" id="go">Start</button><div id="rate" hidden><strong id="ratelab">How hard was that? Rating it shows the answer.</strong><div id="effort" role="group" aria-labelledby="ratelab"></div><div class="ends"><span>Easy</span><span>Very hard</span></div></div></div></div>
+<noscript><p>The test needs JavaScript. The reasoning below doesn't.</p></noscript></section>
+
+<section aria-labelledby="r"><h2 id="r">What survived</h2>
+<p>For each branch, how much of each part of the pattern came back. The white line marks a perfect rebuild; an empty bar means that part was lost.</p>
+<p id="verdict" aria-live="polite">Your results show up here after the first rebuild.</p><div id="results"></div>
+<div id="logbox" hidden><button id="copy">Copy my log</button> <span id="copied" class="small" aria-live="polite"></span><textarea id="log" readonly hidden aria-label="Your log as JSON"></textarea></div>
+<p><strong>The guess being tested:</strong> memory drifts toward simple additive patterns, so A and B come back while the flip fades first, most of all when the main effects are left in. If the flip comes back as well as A does, the guess is wrong.</p></section>
+
+<section aria-labelledby="p"><h2 id="p">The same points, now with something to test</h2>
+<div class="point"><h3>The feed has to arrive in a shape a brain can still operate on</h3><blockquote><p data-source="original">Isn't one point of a swarm topology to generate the data/feed in a format that the human brain can still absorb or learn from? This is what I'm trying to do with the atlases, trying to maintain data representations in a way to bridge concepts close enough to minimize the WM load for the brain to still perform a precise operation on small spatial variations of their joint or 3 way representation, which is hard for human brains to do unless they're distilled enough (see epistasis explorer)</p></blockquote><p>Rebuilding is the precise operation. The flip is a small variation in a three-way representation, and you either still have it or you don't.</p></div>
+<div class="point"><h3>Vary the explanation, and give the person time to think with it</h3><blockquote><p data-source="original">you have to vary the explanation enough for the human brain to be able to perform a thoughtful and not maximum entropy operation on it (and log the human interaction with it long enough to happen, multiple agents can find novel ways to vary their shared representation high enough to make the human brain compute well enough on it and a different representation of it - like adaptive gre tests do)</p></blockquote><p>The branches vary the view while the interactions stay fixed. If your rebuild is close to random, that branch failed, however good it looked.</p></div>
+<div class="point"><h3>Put everything in one mental space, with as little loss as possible</h3><blockquote><p data-source="original">A lot of what I'm trying to do is PUT EVERYTHING (and their relations) IN MENTAL SPACE TOGETHER IN THE MOST LOSSLESS FASHION POSSIBLE so that AI can finally stitch them together</p></blockquote><p>Whatever a branch takes out of the bars is written underneath, so the evidence stays complete. What's being measured is the loss inside the person.</p></div>
+<div class="point"><h3>The thing to vary is how the parts covary</h3><blockquote><p data-source="original">THESE ARE NOT THE RIGHT WORDS, you mean varying the mutual information of the different PCs that the agent presents to the user to see which makes the user respond most intelligently to</p><p>By PCs I mean how different parts of the information representation PCs covary AND how different covariances of the information representation are represented by THE HUMAN BRAIN in a way that minimizes loss by the human brain so the human brain can work with what's received</p></blockquote><p>In the cube on the original page, the flip is only 0.8% of the visible variation. Taking out half the main effects makes it 2.8%, and taking them all out makes it 14.1%. The practice cubes here use bigger interactions, so a finger can place them.</p></div>
+<div class="point"><h3>Branch the interface and see what the brain does best with</h3><blockquote><p>Also note that some human UI research involves showing different covariances of representations on the human brain (different branches) and then seeing how the human brain responds best to these</p></blockquote><p>"Best" here means the structure survived. Effort is recorded as a cost, because a branch can feel easy precisely because the hard part got lost.</p></div>
+<div class="point"><h3>A better output can still lose the original intent</h3><blockquote><p data-source="original">Another thing I want to understand is how much drift occurs between the human's original intent and what is presented back to them after their input passes through an agent swarm. The human can at least error-correct once the output comes back. But what if the swarm produces something so out-of-distribution (and in some respects so much better than what the human had imagined) that the human approves it even though it has lost something essential about their original intent? The very quality of the output can make that loss harder to notice.</p></blockquote><p>The same test runs in the other direction. Have the swarm rebuild the person's request from its own output, then compare that with what was first asked. Approval doesn't show what went missing; a rebuild can.</p></div></section>
+
+<section aria-labelledby="s"><h2 id="s">What a swarm would do with this</h2>
+<ol><li><strong>Propose branches.</strong> Each agent arranges the same evidence with a different covariance structure. The evidence itself doesn't change.</li><li><strong>Let the person work.</strong> They rebuild, predict or decide, with enough time to think.</li><li><strong>Keep what survives.</strong> Reward the branch whose important structure comes back, and count effort against it.</li><li><strong>Don't prune too early.</strong> An unfamiliar view may need practice before it pays off, so every branch gets a minimum number of runs.</li><li><strong>Randomize the order.</strong> An interface can be forked but a brain can't. Each branch changes the person who sees the next one.</li></ol>
+<p>This page does the randomizing and scoring. No agents are choosing the branches yet.</p>
+<details><summary>How it's scored</summary><p>The eight bars split exactly into a mean, three main effects (A, B, C), three pairs and one three-way term. These are the cube's principal components whenever covariance depends only on which factors differ between two corners.</p><p class="formula">r = Σ(shown × rebuilt) / Σ(shown²)</p><p>That ratio is taken per component, across your runs in a branch. 1 is intact, 0 is gone, above 1 is exaggerated. "The flip" combines the A×B and A×B×C terms, which together set the interaction's direction in each panel.</p><p class="formula">Loss(branch) = Σ wₖ (1 − rₖ)²</p><p>With ordinary weights, a brain can score well while dropping the flip, because the flip is such a small share of the variation. So the weight has to follow what matters for the task.</p></details>
+<details><summary>What this can't tell you</summary><p>A handful of runs is mostly noise. The score mixes memory with how accurately you place a bar, and it stops at your response, so it isn't a readout of how your brain encodes anything. That would need something like EEG or fMRI alongside, with consent.</p><p>When the main effects are fully set aside, they aren't part of the rebuild, so that branch asks you to hold less. A fair study would also test whether people can put the two pieces back together.</p></details>
+<details><summary>Related work, from a quick search</summary><ul><li><a href="https://doi.org/10.1016/j.neuroimage.2016.01.032">Lorenz et al. 2016</a>: real-time fMRI and an optimizer search for the stimuli that evoke a target brain state.</li><li><a href="https://www.sci.utah.edu/~kpotter/publications/anderson-2011-USVE.pdf">Anderson et al. 2011</a>: EEG used to compare the load of different pictures of the same kind of data.</li><li><a href="https://arxiv.org/abs/2511.11476">Symbiotik, 2025</a>: dashboards that adapt to estimated mental workload.</li><li><a href="https://dash.harvard.edu/entities/publication/a9b32c42-474e-4d98-83cb-9213f6bccce7">Brady, Konkle and Alvarez 2009</a>: people remember more colors when the colors covary.</li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7375746">Ngiam, Brissenden and Awh 2019</a>: that benefit appeared only in people who could recall the pairs explicitly.</li></ul><p>None of these treats covariance between presented components as the thing an interface tunes, as far as that search showed. It wasn't a full review.</p></details></section>
+<footer><p>A branch of <a href="human-attention-topology.html">Human attention is a swarm topology problem</a> by <a href="https://thealexkchen.github.io/">Alex K. Chen</a>, December 30, 2026. Synthetic data only.</p></footer>
+</main><script src="rebuild-core.js"></script><script src="rebuild.js"></script></body></html>
