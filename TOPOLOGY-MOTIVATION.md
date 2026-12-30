@@ -2,6 +2,14 @@
 
 **Alex K. Chen · Motivation · December 30, 2026**
 
+## The main point
+
+> Agent swarms help create branches to make the human understand most efficiently/adaptively (like a panel of advisers to a president).
+
+## Adaptive difficulty (lightly edited for clarity)
+
+> Didn't the original Encyclopedia of Life have adaptive difficulty explanations? It was a kludgy implementation, but now swarms make this way better than before.
+
 ## Original motivation (verbatim)
 
 > Isn't one point of a swarm topology to generate the data/feed in a format that the human brain can still absorb or learn from? This is what I'm trying to do with the atlases, trying to maintain data representations in a way to bridge concepts close enough to minimize the WM load for the brain to still perform a precise operation on small spatial variations of their joint or 3 way representation, which is hard for human brains to do unless they're distilled enough (see epistasis explorer)
