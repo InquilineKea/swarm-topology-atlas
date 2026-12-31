@@ -25,11 +25,22 @@ function makeCube(rng=Math.random){
 }
 /* Survival r: slope through the origin of rebuilt on shown components. 1 = intact, 0 = gone. */
 function survival(trials,terms){let num=0,den=0;for(const t of trials){const s=walsh(t.shown),r=walsh(t.rebuilt);for(const k of terms){num+=s[k]*r[k];den+=s[k]**2}}return den>1e-9?num/den:null}
+/* Standard error of the flip's survival, from how far each run strays from the fitted slope. */
+function flipError(trials){const r=survival(trials,FLIP);if(r===null)return null;let ss=0,den=0;for(const t of trials){const s=walsh(t.shown),b=walsh(t.rebuilt);for(const k of FLIP){ss+=(b[k]-r*s[k])**2;den+=s[k]**2}}return Math.sqrt(ss/(FLIP.length*trials.length-1)/den)}
 const directionsKept=t=>{const s=interactions(t.shown),r=interactions(t.rebuilt);return s.every((v,i)=>v*r[i]>0)};
 function summarize(trials){
   return LEVELS.map(level=>{const own=trials.filter(t=>t.level===level),n=own.length,mean=f=>n?own.reduce((s,t)=>s+f(t),0)/n:null;
-    return {level,n,kept:own.filter(directionsKept).length,miss:mean(t=>t.shown.reduce((s,v,i)=>s+Math.abs(v-t.rebuilt[i]),0)/8),effort:mean(t=>t.effort),share:mean(t=>flipShare(t.shown)),
+    return {level,n,kept:own.filter(directionsKept).length,miss:mean(t=>t.shown.reduce((s,v,i)=>s+Math.abs(v-t.rebuilt[i]),0)/8),effort:mean(t=>t.effort),flip:survival(own,FLIP),flipSe:flipError(own),share:mean(t=>flipShare(t.shown)),
       spectrum:GROUPS.map(g=>({id:g.id,label:g.label,r:level===1&&MAIN.includes(g.id)?null:survival(own,g.terms)}))}});
 }
-return {LEVELS,GROUPS,corner,walsh,compose,interactions,flips,view,flipShare,shuffle,makeCube,survival,directionsKept,summarize};
+/* Name a best branch only when the runs can support it.
+   more: a branch has under minRuns. lost: no branch brings the flip back reliably. close: gaps are within the noise. */
+function verdict(rows,minRuns=5){
+  const need=rows.reduce((s,b)=>s+Math.max(0,minRuns-b.n),0);if(need)return {status:"more",need};
+  const off=b=>Math.abs(1-b.flip),best=rows.reduce((a,b)=>off(b)<off(a)?b:a);
+  if(!(best.flip-2*best.flipSe>0))return {status:"lost"};
+  const clear=rows.every(b=>{const gap=off(b)-off(best);return b===best||gap>=.1&&gap>2*Math.hypot(b.flipSe,best.flipSe)});
+  return clear?{status:"best",level:best.level}:{status:"close"};
+}
+return {LEVELS,GROUPS,corner,walsh,compose,interactions,flips,view,flipShare,shuffle,makeCube,survival,flipError,directionsKept,summarize,verdict};
 });

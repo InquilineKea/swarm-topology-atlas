@@ -1,10 +1,10 @@
 /* Look, rebuild, rate, compare. State lives in this tab only. */
 (function(){
 "use strict";
-const R=globalThis.Rebuild,$=id=>document.getElementById(id),MAX=5,MIN_RUNS=2;
+const R=globalThis.Rebuild,$=id=>document.getElementById(id),MAX=5,MIN_RUNS=5;
 const NAMES={0:"Main effects left in",.5:"Half set aside",1:"All set aside"};
 const trials=[];let queue=[],run=null,phase="idle",timer=0,frame=0;
-const clamp=v=>Math.max(0,Math.min(MAX,v)),signed=v=>(Math.abs(v)<.05?"0.0":(v<0?"−":"+")+Math.abs(v).toFixed(1));
+const clamp=v=>Math.max(0,Math.min(MAX,v)),signed2=v=>(v<=-.005?"−":"")+Math.abs(v).toFixed(2),signed=v=>(Math.abs(v)<.05?"0.0":(v<0?"−":"+")+Math.abs(v).toFixed(1));
 const cornerName=i=>{const c=R.corner(i);return `C = ${c.c}, A = ${c.a}, B = ${c.b}`};
 
 function buildPanels(){
@@ -51,11 +51,15 @@ function finish(effort){
   results();$("go").focus({preventScroll:true});
 }
 function results(){
-  const rows=R.summarize(trials),fewest=Math.min(...rows.map(x=>x.n));
-  $("results").innerHTML=rows.map(b=>`<div class="branch"><h3>${NAMES[b.level]}</h3>${b.n?b.spectrum.map(x=>x.r===null?`<div class="bar"><span>${x.label}</span><span class="small">set aside</span><span></span></div>`:`<div class="bar ${x.id}"><span>${x.label}</span><span class="track"><b style="width:${Math.max(0,Math.min(100,x.r/1.5*100)).toFixed(1)}%"></b></span><span>${x.r<0?"−":""}${Math.abs(x.r).toFixed(2)}</span></div>`).join("")+`<dl><dt>Both directions kept</dt><dd>${b.kept} of ${b.n}</dd><dt>Average miss per bar</dt><dd>${b.miss.toFixed(2)}</dd><dt>Effort, 1 to 5</dt><dd>${b.effort.toFixed(1)}</dd><dt>Flip's share of what you saw</dt><dd>${Math.round(100*b.share)}%</dd></dl>`:'<p class="small">No runs yet.</p>'}</div>`).join("");
-  if(fewest<MIN_RUNS){const need=rows.reduce((s,b)=>s+Math.max(0,MIN_RUNS-b.n),0);$("verdict").textContent=`${need} more ${need===1?"run":"runs"} before the branches are worth comparing.`}
-  else{const flip=b=>b.spectrum.find(x=>x.id==="flip").r,off=b=>Math.abs(1-flip(b)),best=rows.reduce((a,b)=>off(b)<off(a)?b:a),low=Math.min(...rows.map(b=>b.effort)),easy=rows.filter(b=>b.effort-low<1e-9);
-    $("verdict").textContent=`So far the flip came back most faithfully with "${NAMES[best.level].toLowerCase()}". ${easy.length>1?"There's a tie for which branch felt easiest.":easy[0]===best?"That branch also felt easiest.":`"${NAMES[easy[0].level]}" felt easiest, which isn't the same thing.`} With ${trials.length} runs, treat this as a hint.`}
+  const rows=R.summarize(trials),v=R.verdict(rows,MIN_RUNS);
+  $("results").innerHTML=rows.map(b=>`<div class="branch"><h3>${NAMES[b.level]}</h3>${b.n?b.spectrum.map(x=>x.r===null?`<div class="bar"><span>${x.label}</span><span class="small">set aside</span><span></span></div>`:`<div class="bar ${x.id}"><span>${x.label}</span><span class="track"><b style="width:${Math.max(0,Math.min(100,x.r/1.5*100)).toFixed(1)}%"></b></span><span>${signed2(x.r)}</span></div>`).join("")+`<dl>${b.n>1?`<dt>Flip score, give or take</dt><dd>${signed2(b.flip)} ± ${(2*b.flipSe).toFixed(2)}</dd>`:""}<dt>Both directions kept (luck alone: 1 in 4)</dt><dd>${b.kept} of ${b.n}</dd><dt>Average miss per bar</dt><dd>${b.miss.toFixed(2)}</dd><dt>Effort, 1 to 5</dt><dd>${b.effort.toFixed(1)}</dd><dt>Flip's share of what you saw</dt><dd>${Math.round(100*b.share)}%</dd></dl>`:'<p class="small">No runs yet.</p>'}</div>`).join("");
+  let text;
+  if(v.status==="more")text=`${v.need} more ${v.need===1?"run":"runs"} before a comparison means anything (at least ${MIN_RUNS} per branch).`;
+  else if(v.status==="lost")text="The flip isn't reliably coming back in any branch yet, so there's no winner to name.";
+  else if(v.status==="close")text="No clear winner: the gaps between branches are within the noise in your runs.";
+  else{const low=Math.min(...rows.map(b=>b.effort)),easy=rows.filter(b=>b.effort-low<1e-9);
+    text=`So far the flip came back most faithfully with "${NAMES[v.level].toLowerCase()}", by more than the noise in your runs. ${easy.length>1?"There's a tie for which branch felt easiest.":easy[0].level===v.level?"That branch also felt easiest.":`"${NAMES[easy[0].level]}" felt easiest, which isn't the same thing.`}`}
+  $("verdict").textContent=text;
   $("logbox").hidden=false;$("copied").textContent="";$("log").hidden=true;
 }
 async function copyLog(){
