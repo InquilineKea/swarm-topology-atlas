@@ -4,7 +4,7 @@
 
 Alex's own words are the block quotes. Everything else is AI-assisted elaboration.
 
-[Web version](https://inquilinekea.github.io/swarm-topology-atlas/human-attention-topology.html) · Branch you can try: [Making agents scale to human attention](https://inquilinekea.github.io/swarm-topology-atlas/agents-scale-to-human-attention.html)
+[Web version](https://inquilinekea.github.io/swarm-topology-atlas/human-attention-topology.html) · Branch you can try: [Making agents scale to human attention](https://inquilinekea.github.io/swarm-topology-atlas/agents-scale-to-human-attention.html) · Rotation test: [Turn the view, keep the evidence](https://inquilinekea.github.io/swarm-topology-atlas/rotation-memory-test.html)
 
 ## The main point
 
@@ -71,6 +71,8 @@ The objective is the human–representation coupling, not agent productivity. Va
     I(θ) = ½ log₂[ 1 + (λ₁ − λ₂)² sin²(2θ) / (4 λ₁ λ₂) ]
 
 where λ₁ and λ₂ are their variances. With variances of 4 and 1 that is 0.00 bits at 0°, 0.09 at 15°, 0.25 at 30° and 0.32 at 45°. If the variances are equal, rotating does nothing. The total information about any target stays the same at every angle. What changes is how much of it a limited reader can get out, which Xu et al. call [usable information](https://arxiv.org/abs/2002.10689). Data that isn't Gaussian can share information even when it's uncorrelated, so there it has to be estimated.
+
+You can try this: [Turn the view, keep the evidence](https://inquilinekea.github.io/swarm-topology-atlas/rotation-memory-test.html) shows the same pattern unturned, turned 45° so its bars move together, and turned 45° so they move opposite, and measures what you remember of each.
 
 ## Clarification, December 31, 2026: rotate and re-present at the same time
 

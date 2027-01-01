@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn the view, keep the evidence — Alex K. Chen</title>
+<meta name="description" content="A memory test that rotates a pattern's principal components. Turning changes how much its parts share, and nothing else. Does it change what you remember?">
+<link rel="canonical" href="https://inquilinekea.github.io/swarm-topology-atlas/rotation-memory-test.html">
+<meta property="og:type" content="article"><meta property="og:url" content="https://inquilinekea.github.io/swarm-topology-atlas/rotation-memory-test.html">
+<meta property="og:title" content="Turn the view, keep the evidence"><meta property="og:description" content="The same pattern at three angles. Look, rebuild it from memory, and see whether turning it changed what you kept.">
+<meta property="og:image" content="https://inquilinekea.github.io/swarm-topology-atlas/preview-rotation.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The same four items drawn as pairs of bars twice: once unturned, once turned by 45 degrees."><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--bg:#0e1720;--ink:#e9eef2;--mute:#a9bdc9;--rule:#355062;--p:#173043;--teal:#86e3ce;--gold:#f7c47b;--lav:#b2b9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100% - 36px,860px);margin:auto;padding:28px 0 64px}
+a{color:var(--teal);text-underline-offset:3px}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.88rem}nav a{padding:6px 0}
+h1{font:600 clamp(2.2rem,7vw,3.7rem)/1.06 Georgia,serif;letter-spacing:-.03em;margin:34px 0 14px;text-wrap:balance}
+h2{font:550 clamp(1.5rem,4vw,2.05rem)/1.22 Georgia,serif;margin:0 0 12px;text-wrap:balance}
+h3{font-size:1.06rem;line-height:1.4;margin:0 0 8px}
+p{margin:0 0 14px}section{border-top:1px solid var(--rule);padding:32px 0 20px}
+.sub{color:var(--mute);font-size:1.08rem;max-width:38em}.small{font-size:.88rem;color:var(--mute)}
+blockquote{margin:0 0 14px;padding:2px 0 2px 18px;border-left:4px solid var(--teal);font:1.12rem/1.6 Georgia,serif}
+blockquote p{margin:0 0 10px}blockquote p:last-child{margin:0}
+.lead{margin:26px 0 30px;font-size:1.25rem}.lead p:last-child{font-size:1.4rem;line-height:1.35;color:var(--teal)}
+.point{padding:20px 0 8px}.point+.point{border-top:1px dashed var(--rule)}
+button,select{font:inherit;color:var(--ink);background:#1d3a4c;border:1px solid #5b7f90;border-radius:8px;min-height:46px;padding:8px 16px}
+button{cursor:pointer}button:hover{background:#26495d}button.go{background:var(--teal);color:#0b1a20;border-color:var(--teal);font-weight:650}button.go:hover{background:#a5efdf}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
+#lab{background:var(--p);border:1px solid var(--rule);border-radius:12px;padding:16px;margin:18px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+#task{font-weight:600;margin:0 0 4px;min-height:3.3em}#clock{height:5px;background:#0f2230;border-radius:3px;overflow:hidden;margin:0 0 12px}#clock i{display:block;height:100%;width:0;background:var(--gold)}
+.cols{position:relative;display:grid;grid-template-columns:1fr 1fr .5fr 1fr 1fr .5fr 1fr 1fr .5fr 1fr 1fr;gap:3px;height:230px;border-bottom:1px solid #7d99a7}
+.cols::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #5f7d8d}
+.col{position:relative;border-radius:4px}.gap{pointer-events:none}
+.col i{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 0 0;background:var(--lav)}.col.right i{background:var(--teal)}
+.col u{position:absolute;left:-1px;right:-1px;height:0;border-top:4px solid var(--gold)}
+.set .col{cursor:ns-resize;touch-action:none;background:#0f223066}.set .col.untouched i{background:none;border:2px dashed #7d99a7;border-bottom:0}
+.axis{display:grid;grid-template-columns:2fr .5fr 2fr .5fr 2fr .5fr 2fr;gap:3px;text-align:center;font-size:.9rem;color:var(--mute);padding-top:4px}.axis span:nth-child(2){grid-column:3}.axis span:nth-child(3){grid-column:5}.axis span:nth-child(4){grid-column:7}
+.key{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:.86rem;color:var(--mute);margin:12px 0 0}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;background:var(--lav)}.key .kr i{background:var(--teal)}.key .kt i{background:var(--gold);height:4px;vertical-align:4px}
+#aside{font-size:.9rem;color:var(--mute);margin:10px 0 0;min-height:3.2em}
+#controls{margin-top:12px;min-height:104px}#effort{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}#effort button{padding:8px 0}
+.ends{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute);margin-top:4px}
+#msg{margin:0 0 10px}.warn{color:var(--gold)}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin:16px 0}
+.branch h3{margin:0}.branch dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0 0;font-size:.88rem;color:var(--mute)}.branch dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:5em 1fr 6.4em;gap:8px;align-items:center;font-size:.86rem;margin-top:7px}.bar .track{position:relative;height:14px;background:#0f2230;border-radius:3px}.bar .track b{position:absolute;left:0;top:0;bottom:0;background:#5f8ea3;border-radius:3px}.bar .track::after{content:"";position:absolute;left:66.667%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+ol{padding-left:1.3em}li{margin-bottom:10px}details{border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin:14px 0}summary{cursor:pointer;color:var(--teal);font-weight:600;padding:4px 0}details p:first-of-type{margin-top:10px}
+.formula{font:1rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--lav);overflow-wrap:anywhere}
+textarea{width:100%;min-height:110px;margin-top:10px;background:#0f2230;color:var(--ink);border:1px solid var(--rule);border-radius:8px;font:.8rem/1.4 ui-monospace,monospace;padding:10px}
+.compare{width:100%;border-collapse:collapse;font-size:.93rem;line-height:1.45;margin:4px 0 18px}.compare th,.compare td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}.compare thead th{color:var(--teal)}.compare tbody th{font-weight:500;color:var(--mute);width:24%}
+footer{border-top:1px solid var(--rule);padding-top:18px;color:var(--mute);font-size:.88rem}
+#turn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px;align-items:end;background:var(--p);border:1px solid var(--rule);border-radius:12px;padding:16px;margin:18px 0}#turn .wide{grid-column:1/-1}
+#turn svg{display:block;width:100%;max-width:340px;margin:auto}#turn .cols{height:210px}#turn input{width:100%;height:44px;accent-color:var(--teal);margin:0}
+#turn dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 20px;margin:0}#turn dt{font-size:.86rem;color:var(--mute)}#turn dd{margin:0;font-size:1.15rem;font-weight:650;font-variant-numeric:tabular-nums}
+.gaps{list-style:none;padding:0;margin:0 0 14px}.gaps b{font-variant-numeric:tabular-nums}
+@media(max-width:620px){#turn{grid-template-columns:1fr}}
+@media(max-width:420px){main{width:calc(100% - 28px)}#lab{margin:18px -6px;padding:14px 10px}#turn{margin:18px -6px;padding:14px 10px}}
+</style></head><body><main>
+<nav aria-label="Site"><a href="human-attention-topology.html">← Human attention is a swarm topology problem</a><a href="agents-scale-to-human-attention.html">First memory test</a><a href="./">Swarm Topology Atlas</a></nav>
+<h1>Turn the view, keep the evidence</h1>
+<p class="sub">Rotating a view changes how much its parts repeat each other. It doesn't change what's there. Does it change what you remember?</p>
+<blockquote class="lead"><p data-source="original">Agent swarms can both rotate and change how the different PCAs of the representation are presented to the human at the same time so the human brain (limited as it can be) can properly take it in.</p></blockquote>
+<p>That came a day after a correction about what the swarm should be changing:</p>
+<blockquote><p data-source="original">THESE ARE NOT THE RIGHT WORDS, you mean varying the mutual information of the different PCs that the agent presents to the user to see which makes the user respond most intelligently to</p></blockquote>
+<p>Turning a view does exactly that, so this page lets you try it on yourself.</p>
+<p class="small">Passages with a teal line are Alex K. Chen's own words. Everything else here is AI-assisted. The test runs in this tab, and nothing you do in it is sent or stored.</p>
+
+<section aria-labelledby="h"><h2 id="h">First, turn it yourself</h2>
+<p>Every dot is an item with two measurements. The dots never move. The two axes do, and each item's pair of bars is just where it lands on them.</p>
+<div id="turn"><svg id="cloud" viewBox="-2.7 -2.15 5.4 4.3" role="img" aria-label="A long, narrow cloud of dots with two axes that turn"></svg>
+<div><div id="demo"></div><div class="key"><span><i></i>Left bar</span><span class="kr"><i></i>Right bar</span></div></div>
+<div class="wide"><label for="angle">Turn the view: <output id="deg" for="angle">0°</output></label><input type="range" id="angle" min="-45" max="45" step="5" value="0"><div class="ends" aria-hidden="true"><span>Bars move opposite</span><span>Lined up</span><span>Bars move together</span></div></div>
+<dl class="wide" aria-live="polite"><div><dt>Shared by the two bars</dt><dd id="d-bits">0.00 bits</dd></div><div><dt>How much the left bars vary</dt><dd id="d-left">0.84</dd></div><div><dt>How much the right bars vary</dt><dd id="d-right">0.28</dd></div><div><dt>Distance between any two items</dt><dd>Never changes</dd></div></dl></div>
+<p>At 0° the axes line up with the cloud. These are its principal components: the left bar carries the big part, the right bar the small one, and knowing one tells you nothing about the other. At 45° the two bars share 0.74 bits, because both now carry the big part.</p>
+<noscript><p>Turning the view needs JavaScript, and so does the test. The reasoning below doesn't.</p></noscript></section>
+
+<section aria-labelledby="t"><h2 id="t">Now see if it matters to you</h2>
+<p>You'll see four pairs of bars for a few seconds. Then they disappear and you put them back. There are three views:</p>
+<ul><li><strong>Unturned.</strong> The left bars carry most of the pattern. The bars in a pair share nothing.</li><li><strong>Turned, moving together.</strong> Turned 45° one way. The bars in a pair share 0.74 bits and mostly look alike.</li><li><strong>Turned, moving opposite.</strong> Turned 45° the other way. They share the same 0.74 bits, but when one is high the other is mostly low.</li></ul>
+<p>Every three runs use one hidden pattern, once per view, reshuffled and mirrored so that remembering the last one doesn't help. So the three views are always equally hard on paper.</p>
+<div id="lab"><div class="row between small"><span id="where">Not started</span><label>Look time <select id="look"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="15">15 s</option></select></label></div>
+<p id="task" aria-live="polite">Press start when you're ready to look.</p><div id="clock" aria-hidden="true"><i></i></div>
+<div id="panels"></div>
+<div class="key"><span><i></i>Left bar</span><span class="kr"><i></i>Right bar</span><span class="kt" id="ktruth" hidden><i></i>What you were shown</span></div>
+<p id="aside"></p>
+<div id="controls"><p id="msg" aria-live="polite" aria-atomic="true"></p><button class="go" id="go">Start</button><div id="rate" hidden><strong id="ratelab">How hard was that? Rating it shows the answer.</strong><div id="effort" role="group" aria-labelledby="ratelab"></div><div class="ends"><span>Easy</span><span>Very hard</span></div></div></div></div></section>
+
+<section aria-labelledby="r"><h2 id="r">What you kept</h2>
+<p id="verdict" aria-live="polite">Your results show up here after the first rebuild.</p>
+<ul class="gaps" id="gaps" hidden></ul><div id="results"></div>
+<div id="logbox" hidden><button id="copy">Copy my log</button> <span id="copied" class="small" aria-live="polite"></span><textarea id="log" readonly hidden aria-label="Your log as JSON"></textarea></div>
+<h3 style="margin-top:22px">What each result would mean</h3>
+<table class="compare"><thead><tr><th scope="col">If you see</th><th scope="col">Then probably</th></tr></thead><tbody>
+<tr><td>Unturned wins, both turned views lose</td><td>You hold each bar on its own, so whatever the bars share gets stored twice</td></tr>
+<tr><td>Moving together wins, moving opposite loses</td><td>Looking alike is what helps you. Shared information alone isn't, because both turned views share the same amount</td></tr>
+<tr><td>Both turned views win</td><td>Sharing helps: the second bar works as a back-up copy of the first</td></tr>
+<tr><td>No clear gaps after many runs</td><td>Turning costs you little or nothing. Small costs are hard to see here, so this is weak evidence</td></tr></tbody></table></section>
+
+<section aria-labelledby="w"><h2 id="w">Why turning could matter at all</h2>
+<p>For a perfect reader it can't. Turning keeps every distance, so anything you could work out from one view you could work out from the others.</p>
+<p>A limited reader is different. Suppose you store a pair of bars to the same fine precision at every angle. If you store each bar on its own, the 45° view costs you an extra 0.74 bits per pair, and that is exactly the amount the bars share. You only get it back if you notice how the pair moves and use it.</p>
+<p class="formula">I(θ) = ½ log₂[ 1 + (λ₁ − λ₂)² sin²(2θ) / (4 λ₁ λ₂) ]</p>
+<p>There's a good precedent in learning. Ashby, Smith and Rosedahl describe <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7245559">two category tasks that are the same task turned by 45°</a>, matched on how separable the categories are. People learn the unturned one much faster early on. Pigeons and rats learn both at the same rate. So the turn can matter to one kind of brain and not another, with the evidence held equal.</p>
+<p>That's what a swarm would be tuning. The evidence is fixed, and the angle is a choice about the reader.</p></section>
+
+<section aria-labelledby="s"><h2 id="s">Scoring, limits and next steps</h2>
+<details><summary>How it's scored</summary><p>Your miss is the typical distance between the bars you were shown and the ones you put back. Turning keeps distances, so a miss of 0.3 means the same thing in all three views.</p><p class="formula">miss = √( Σ(shown − rebuilt)² / 8 )</p><p>The views are compared within each set of three runs, since those share a pattern. Your rebuilt bars are also turned back to 0°, to see how much of the big part and the small part survived. 1 is intact, 0 is gone, above 1 is exaggerated.</p><p>A winner is named only after six full sets, and only if it beats both other views by at least 0.03 per bar and by more than 2.5 standard errors. The two questions above your results use a stricter bar, 3.5 standard errors, because nothing else has to agree with them.</p></details>
+<details><summary>How many runs it takes</summary><p>I simulated people who remember in different ways, then ran them through this page's scoring.</p><ul><li><strong>Same slips at every angle:</strong> a false winner showed up about 1% of the time at any one look, and in under 4% of sessions checked after every set up to 24. Each of the two questions gave a false answer in 3 to 4% of those sessions.</li><li><strong>Can only hold four of the eight bars:</strong> the unturned view was named in 67 to 91% of sessions after 12 sets (36 runs), and in over 95% after 24.</li><li><strong>Holds one height per pair:</strong> "moving together" was named in 85 to 97% of sessions after 12 sets.</li><li><strong>Holds all eight bars, one by one, with noise:</strong> the cost of turning is real but tiny, 0.02 to 0.04 per bar. One person would need roughly 80 to 130 sets to see it, so that takes pooling logs across people.</li></ul></details>
+<details><summary>What this can't tell you</summary><p>Turning also evens out how much the two bars vary. With data like this you can't have one without the other: the shared bits are exactly what the separate bars gain. So this tests the whole package, not sharing in isolation.</p><p>You're told which view you're in, so what you expect could leak into how hard you try. The score mixes memory with how accurately you place a bar. And it tests remembering, not deciding, so "respond most intelligently" is only partly covered.</p><p>The patterns are invented and have two parts. Real evidence has more, and more ways to turn.</p></details>
+<details><summary>What to try next</summary><ul><li><strong>Angles in between.</strong> If the ends differ, the best angle could still be somewhere in the middle. At 20° the bars share 0.40 bits.</li><li><strong>A decision instead of a rebuild.</strong> Ask which of two items scores higher on a rule, and turn the view toward or away from that rule.</li><li><strong>Agents picking the angle.</strong> Each agent proposes a turn, and the next view follows what you kept. No agents are choosing anything on this page yet.</li></ul></details></section>
+<footer><p>A branch of <a href="human-attention-topology.html#rotation-dial">Human attention is a swarm topology problem</a> by <a href="https://thealexkchen.github.io/">Alex K. Chen</a>, December 31, 2026. Synthetic data only.</p></footer>
+</main><script src="rotation-core.js"></script><script src="rotation.js"></script></body></html>

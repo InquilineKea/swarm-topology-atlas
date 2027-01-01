@@ -1,0 +1,26 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),T=require('../rotation-core.js');
+const near=(a,b,e=1e-9)=>assert.ok(Math.abs(a-b)<e,`${a} vs ${b}`),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const rng=seed=>()=>{seed=seed*16807%2147483647;return seed/2147483647},angle=id=>T.BRANCHES.find(b=>b.id===id).angle;
+const dist=(z,i,j)=>Math.hypot(z[i][0]-z[j][0],z[i][1]-z[j][1]),asItems=b=>[0,1,2,3].map(i=>[b[2*i],b[2*i+1]]);
+test('turning is exact: it undoes itself and keeps every distance between items',()=>{const r=rng(3);for(let n=0;n<200;n++){const z=T.makePattern(r);for(const a of [0,20,45,-45]){const b=T.view(z,a);T.parts(b,a).forEach((p,i)=>p.forEach((v,k)=>near(v,z[i][k])));for(let i=0;i<4;i++)for(let j=0;j<i;j++)near(dist(asItems(b),i,j),dist(z,i,j))}}});
+test('shared bits match the original page formula and the bars that are actually drawn',()=>{near(T.sharedBits(0),0);near(T.sharedBits(45),T.sharedBits(-45));assert.equal(T.sharedBits(45).toFixed(2),'0.74');assert.equal(T.sharedBits(20).toFixed(2),'0.40');assert.equal(T.sharedBits(45,[2,1]).toFixed(2),'0.32');
+  const r=rng(8),sum={unturned:[0,0,0],together:[0,0,0],opposite:[0,0,0]};for(let n=0;n<15000;n++)for(const t of T.makeBlock(r))for(const [x,y] of asItems(t.shown)){const s=sum[t.branch],p=x-T.MID,q=y-T.MID;s[0]+=p*p;s[1]+=q*q;s[2]+=p*q}
+  const bits=s=>-.5*Math.log2(1-s[2]**2/(s[0]*s[1]));near(bits(sum.unturned),0,.01);near(bits(sum.together),T.sharedBits(45),.04);near(bits(sum.opposite),T.sharedBits(45),.04);assert.ok(sum.together[2]>0&&sum.opposite[2]<0)});
+test('a set holds one pattern at the same difficulty in every view, reshuffled, and on the 0-5 scale',()=>{const r=rng(5);let moved=0;for(let n=0;n<500;n++){const set=T.makeBlock(r);assert.deepEqual(set.map(t=>t.branch).sort(),['opposite','together','unturned']);
+  const key=t=>T.parts(t.shown,angle(t.branch)).map(p=>p.map(v=>Math.abs(v).toFixed(6)).join()),sorted=set.map(t=>key(t).sort().join(';'));assert.equal(new Set(sorted).size,1);moved+=new Set(set.map(t=>key(t).join(';'))).size>1;
+  set.forEach(t=>{near(T.blank({shown:t.shown}),T.blank({shown:set[0].shown}));assert.ok(t.shown.every(v=>v>=0&&v<=5))})}assert.ok(moved>450)});
+const session=(sets,remember,r)=>Array.from({length:sets},(_,k)=>T.makeBlock(r).map(t=>({...t,block:k,effort:3,rebuilt:remember(t.shown,t.branch).map(v=>Math.max(0,Math.min(5,v)))}))).flat();
+const noisy=(r,n)=>x=>x.map(v=>v+n*T.gaussian(r));
+const onePerPair=(r,n)=>x=>{const y=noisy(r,n)(x);return y.map((_,i)=>(y[i-i%2]+y[i-i%2+1])/2)};
+const fourBars=(r,n)=>(x,b)=>{const s=T.barSpread(angle(b)),pick=x.map((_,i)=>[s[i%2]+1e-3*r(),i]).sort((a,c)=>c[0]-a[0]).slice(0,4).map(a=>a[1]);return noisy(r,n)(x).map((v,i)=>pick.includes(i)?v:T.MID)};
+test('no winner from too few sets, from remembering nothing, or from a perfect memory',()=>{const r=rng(13);assert.deepEqual(T.verdict(session(2,x=>x,r)),{status:'more',need:12});assert.equal(T.verdict(session(8,x=>x.map(()=>T.MID),r)).status,'lost');assert.equal(T.verdict(session(8,x=>x,r)).status,'close')});
+test('simulated people get the verdict their way of remembering should produce',()=>{const r=rng(29);assert.deepEqual(T.verdict(session(30,fourBars(r,.3),r)),{status:'best',branch:'unturned'});assert.deepEqual(T.verdict(session(30,onePerPair(r,.3),r)),{status:'best',branch:'together'});
+  const c=T.contrasts(T.blocks(session(30,onePerPair(r,.3),r)));assert.ok(c.alike.gap>2.5*c.alike.se);
+  let named=0;for(let i=0;i<300;i++)named+=T.verdict(session(12,noisy(r,.3),r)).status==='best';assert.ok(named/300<.04,`${named} of 300`)});
+test('the two questions stay quiet for even slips and speak up for real differences',()=>{const r=rng(41);let shared=0,alike=0;for(let i=0;i<400;i++){const c=T.contrasts(T.blocks(session(12,noisy(r,.3),r)));shared+=c.shared.clear;alike+=c.alike.clear}assert.ok(shared/400<.03&&alike/400<.03,`${shared} ${alike}`);
+  const four=T.contrasts(T.blocks(session(24,fourBars(r,.3),r))),pair=T.contrasts(T.blocks(session(24,onePerPair(r,.3),r)));assert.ok(four.shared.clear&&four.shared.gap>0&&!four.alike.clear);assert.ok(pair.alike.clear&&pair.alike.gap>0)});
+test('an unfinished set is left out of the comparison',()=>{const r=rng(31),s=session(6,x=>x,r);assert.equal(T.blocks(s.slice(0,-1)).length,5);assert.deepEqual(T.verdict(s.slice(0,-1)),{status:'more',need:1})});
+test('page quotations are word for word, its figures come from the code, and the pages link to each other',()=>{const page=read('rotation-memory-test.html'),source=read('human-attention-topology.html');
+  const quotes=[...page.matchAll(/<p data-source="original">([\s\S]*?)<\/p>/g)].map(m=>m[1]);assert.equal(quotes.length,2);for(const q of quotes)assert.ok(source.includes(q),q.slice(0,60));
+  const [l,r]=T.barSpread(0);assert.ok(page.includes(`id="d-left">${l.toFixed(2)}<`)&&page.includes(`id="d-right">${r.toFixed(2)}<`)&&page.includes(`share ${T.sharedBits(45).toFixed(2)} bits`)&&page.includes(`At 20° the bars share ${T.sharedBits(20).toFixed(2)} bits`));
+  for(const f of ['human-attention-topology.html','agents-scale-to-human-attention.html'])assert.ok(read(f).includes('href="rotation-memory-test.html"'),f);assert.ok(read('sitemap.xml').includes('/rotation-memory-test.html<'))});
