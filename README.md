@@ -1,6 +1,6 @@
 # Swarm topology atlas
 
-> **The main point:** Agent swarms help create branches to make the human understand most efficiently/adaptively (like a panel of advisers to a president).
+> **The main point:** Agent swarms do their best to make separate (sometimes competing) branches to present evidence that the executive human’s attention can understand/take in (like a panel of advisers to a president) so that the "president" can make their decision.
 >
 > Alex K. Chen
 
