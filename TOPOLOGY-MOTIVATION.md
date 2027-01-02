@@ -96,6 +96,8 @@ This is not an argument against surprising the human. It is a distinction betwee
 
 > My kind of idea involved varying the representation (like words) that any agent feeds a human so a human can understand complicated things they otherwise wouldn't be able to understand if a swarm didn't figure out the way to finally make them understand something complicated.
 
+Example first: for a fair coin p=(0.5,0.5) and overconfident q=(0.9,0.1), KL(p ‖ q) ≈ 0.737 bits (extra expected log loss or ideal code length); reversing them yields ≈0.531 bits. The numerical, coding and asymmetry explanations are three routes into the same idea.
+
 Alex clarified on January 2 that KL divergence was an example of a topic to explain, not the intended measure between readers. He once asked someone: “how many times did someone have to explain KL divergence to you for you to finally understand it”. There is a recursive quality to asking about the number of representations needed to comprehend a measure of distributional difference. Separately, an optional experimental measure is KL(p ‖ q) between reference and learner answer distributions over common questions: expected excess log loss in bits, not literal missing understanding. Test transfer independently. The earlier ambiguous wording is preserved in Git history.
 
 So the swarm's job is a search: try tellings that differ in kind, not just in wording, keep the one that closes the gap, and then test it again on fresh questions, because the best of many tellings looks good by luck alone. [Until it clicks](https://inquilinekea.github.io/swarm-topology-atlas/until-it-clicks.html) lets you try this, with one complicated rule told six ways and a prompt that runs the same loop on any topic.
