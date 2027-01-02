@@ -12,6 +12,8 @@
 
 **[Topology motivation: human attention and learnable joint representations](https://inquilinekea.github.io/swarm-topology-atlas/human-attention-topology.html)** · [Original quote and motivation document](TOPOLOGY-MOTIVATION.md).
 
+[Biomedical Bets: hypothesis generation versus independent verification](https://inquilinekea.github.io/swarm-topology-atlas/human-attention-topology.html#biomedical-bets) — 327 preliminary hypotheses, data auditing and human-attention routing.
+
 Interactive catalog of agent-swarm orchestration topologies: how each is wired, how its link count scales with the number of agents, and which systems use it (Markus Buehler's LAMM lab at MIT, the Swarms framework, agent-ecology work such as isingslop, and scaling studies such as MacNet).
 
 It also includes a seed-pack generator that gives every subagent a different rare-context channel (scanned books, exact-phrase drilling, blogrolls, grey literature, cross-domain analogs, run-it-don't-read-it), so a swarm does not return the same first-page answer N times.
