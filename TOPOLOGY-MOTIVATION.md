@@ -100,6 +100,8 @@ The two readers are someone who already gets it and the person who doesn't yet. 
 
 So the swarm's job is a search: try tellings that differ in kind, not just in wording, keep the one that closes the gap, and then test it again on fresh questions, because the best of many tellings looks good by luck alone. [Until it clicks](https://inquilinekea.github.io/swarm-topology-atlas/until-it-clicks.html) lets you try this, with one complicated rule told six ways and a prompt that runs the same loop on any topic.
 
+There's a version with live agents too: [Make it click](https://claude.ai/artifact/WtAm7CCcWWe1FYsYGR3ksM). It was generated quickly, without much thought, and hasn't been properly tested, so treat it as a rough prototype. It needs a Claude account.
+
 ## How to test it
 
 Give everyone the same evidence, the same exposure time and the same compute budget. Then compare:
