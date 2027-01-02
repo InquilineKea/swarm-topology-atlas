@@ -45,7 +45,7 @@ function answer(n){if(phase!=="ask")return;now.answers.push(n);ask()}
 function score(){
   phase="done";const values=now.asks.map(c=>C.truth(now.rule,c)),each=values.map((v,i)=>C.missing(v,now.answers[i])),bits=C.mean(each);
   trials.push({phase:now.phase,pair:now.pair,k:now.k,view:now.view,kind:now.rule.kind,bits,look:now.look,read:now.read,cases:now.asks.map(C.caseText),truth:values,said:now.answers.map(n=>C.SURE[n])});
-  $("task").textContent=`You were missing ${bits.toFixed(2)} bits per question.${bits>1.05?" That telling misled you.":bits<=.3?" That one got through.":""}`;
+  $("task").textContent=`Your mean log loss was ${bits.toFixed(2)} bits per question.${bits>1.05?" That telling misled you.":bits<=.3?" That one got through.":""}`;
   setBody(`<ul class="seen">${now.asks.map((c,i)=>`<li>${C.caseText(c)}: it <strong>${values[i]?"helps":"hurts"}</strong>. <span class="small">You said "${SAY[now.answers[i]].toLowerCase()}".</span></li>`).join("")}</ul><div class="telling">${show(now.tell)}</div>`);
   const more=advance();$("go").hidden=false;$("go").textContent=more?"Next reading":"Start over";if(!more)finish();results();$("go").focus({preventScroll:true});
 }
@@ -64,9 +64,9 @@ function results(){
   else if(winner&&winner!==C.BASELINE){
     const v=C.verdict(trials,winner),w=NAMES[winner].toLowerCase();
     text=v.status==="more"?`Your best telling so far is "${w}". That could be luck, so now it has to win again on fresh rules. ${v.need} ${v.need===1?"reading":"readings"} to go.`
-      :v.status==="clicked"?`It clicked. On fresh rules you were missing ${v.won.toFixed(2)} bits with "${w}" and ${v.base.toFixed(2)} with the full list. Shuffled labels would give a gap that big ${Math.max(1,Math.round(100*v.p))}% of the time.`
-      :v.status==="better"?`"${w[0].toUpperCase()+w.slice(1)}" beat the full list on fresh rules, ${v.won.toFixed(2)} bits missing against ${v.base.toFixed(2)}, but you're still missing a lot. It helps. It hasn't clicked.`
-      :`No clear difference on fresh rules: ${v.won.toFixed(2)} bits missing with "${w}", ${v.base.toFixed(2)} with the full list. Its lead in the search may have been luck.`;
+      :v.status==="clicked"?`It clicked. On fresh rules your log loss was ${v.won.toFixed(2)} bits with "${w}" and ${v.base.toFixed(2)} with the full list. Shuffled labels would give a gap that big ${Math.max(1,Math.round(100*v.p))}% of the time.`
+      :v.status==="better"?`"${w[0].toUpperCase()+w.slice(1)}" beat the full list on fresh rules, ${v.won.toFixed(2)} bits of log loss against ${v.base.toFixed(2)}, but prediction confidence is still low. It helps; transfer needs further testing.`
+      :`No clear difference on fresh rules: ${v.won.toFixed(2)} bits of log loss with "${w}", ${v.base.toFixed(2)} with the full list. Its lead in the search may have been luck.`;
   }else text="Still searching. Don't read much into the order yet.";
   $("verdict").textContent=text;
 }
