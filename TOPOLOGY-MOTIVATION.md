@@ -1,10 +1,10 @@
 # Human attention is a swarm topology problem
 
-**Alex K. Chen · Motivation · December 30, 2026 · updated December 31, 2026**
+**Alex K. Chen · Motivation · December 30, 2026 · updated January 1, 2027**
 
 Alex's own words are the block quotes. Everything else is AI-assisted elaboration.
 
-[Web version](https://inquilinekea.github.io/swarm-topology-atlas/human-attention-topology.html) · Branch you can try: [Making agents scale to human attention](https://inquilinekea.github.io/swarm-topology-atlas/agents-scale-to-human-attention.html) · Rotation test: [Turn the view, keep the evidence](https://inquilinekea.github.io/swarm-topology-atlas/rotation-memory-test.html)
+[Web version](https://inquilinekea.github.io/swarm-topology-atlas/human-attention-topology.html) · Branch you can try: [Making agents scale to human attention](https://inquilinekea.github.io/swarm-topology-atlas/agents-scale-to-human-attention.html) · Rotation test: [Turn the view, keep the evidence](https://inquilinekea.github.io/swarm-topology-atlas/rotation-memory-test.html) · Six tellings of one rule: [Until it clicks](https://inquilinekea.github.io/swarm-topology-atlas/until-it-clicks.html)
 
 ## The main point
 
@@ -78,6 +78,8 @@ You can try this: [Turn the view, keep the evidence](https://inquilinekea.github
 
 > Agent swarms can both rotate and change how the different PCAs of the representation are presented to the human at the same time so the human brain (limited as it can be) can properly take it in.
 
+> Rotating the view of PCA also means what text you send someone and how, how much distance there is between concepts, and how this helps prevent independent visual memory decay between both visual subfields and working-memory slots of what they're doing.
+
 So "vary the mutual information" (December 30) and "rotate the representation" (December 31) are one experiment, and the second says how to run it. Explore basis rotations and presentation changes jointly: z = Uᵀ(x − μ), z′ = Rz, v = P(z′; θ), where U is a fitted PCA basis, R a rotation within the kept subspace and P the presentation map. Keep the original coordinates and an explicit mapping, so the person can find their way back and correct the swarm's reading.
 
 ## Addendum: intent drift — when a better output loses the original intent
@@ -89,6 +91,14 @@ So "vary the mutual information" (December 30) and "rotate the representation" (
 This is not an argument against surprising the human. It is a distinction between expanding an intention and silently replacing it. Approval of the final output is not, by itself, evidence of fidelity to the original intent: the output may already have changed the human's frame of reference.
 
 **Proposed additional test:** Preserve the original input alongside the swarm's evolving interpretation. Make additions, omissions, changed objectives and agent-introduced assumptions visible. Distinguish what the human originally wanted, what was newly discovered, and what the human consciously chose to revise. Evaluate intent drift separately from output quality, decision quality and approval.
+
+## Clarification, January 1, 2027: change the representation until it clicks
+
+> My kind of idea involved varying the representation (like words) that any agent feeds a human so a human can understand complicated things they otherwise wouldn't be able to understand if a swarm didn't figure out the way to finally make them understand something complicated. It could be KL divergence between the two readers, for example.
+
+The two readers are someone who already gets it and the person who doesn't yet. Ask both the same fresh question, and KL(knower ‖ person) says how many bits the person is still missing. An agent's telling is good if that number drops.
+
+So the swarm's job is a search: try tellings that differ in kind, not just in wording, keep the one that closes the gap, and then test it again on fresh questions, because the best of many tellings looks good by luck alone. [Until it clicks](https://inquilinekea.github.io/swarm-topology-atlas/until-it-clicks.html) lets you try this, with one complicated rule told six ways and a prompt that runs the same loop on any topic.
 
 ## How to test it
 

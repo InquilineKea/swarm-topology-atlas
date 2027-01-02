@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Until it clicks — Alex K. Chen</title>
+<meta name="description" content="One complicated rule, six ways of telling it. The page searches for the telling that closes the gap between you and someone who already gets it, measured in bits.">
+<link rel="canonical" href="https://inquilinekea.github.io/swarm-topology-atlas/until-it-clicks.html">
+<meta property="og:type" content="article"><meta property="og:url" content="https://inquilinekea.github.io/swarm-topology-atlas/until-it-clicks.html">
+<meta property="og:title" content="Until it clicks"><meta property="og:description" content="The same complicated rule, told six ways. Which telling finally gets it into your head?">
+<meta property="og:image" content="https://inquilinekea.github.io/swarm-topology-atlas/preview-until-it-clicks.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The same rule written twice: as a list of eight cases, and as one sentence about a hallway lamp."><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--bg:#0e1720;--ink:#e9eef2;--mute:#a9bdc9;--rule:#355062;--p:#173043;--teal:#86e3ce;--gold:#f7c47b;--lav:#b2b9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100% - 36px,860px);margin:auto;padding:28px 0 64px}
+a{color:var(--teal);text-underline-offset:3px}
+nav{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.88rem}nav a{padding:6px 0}
+h1{font:600 clamp(2.2rem,7vw,3.7rem)/1.06 Georgia,serif;letter-spacing:-.03em;margin:34px 0 14px;text-wrap:balance}
+h2{font:550 clamp(1.5rem,4vw,2.05rem)/1.22 Georgia,serif;margin:0 0 12px;text-wrap:balance}
+h3{font-size:1.06rem;line-height:1.4;margin:0 0 8px}
+p{margin:0 0 14px}section{border-top:1px solid var(--rule);padding:32px 0 20px}
+.sub{color:var(--mute);font-size:1.08rem;max-width:38em}.small{font-size:.88rem;color:var(--mute)}
+blockquote{margin:0 0 14px;padding:2px 0 2px 18px;border-left:4px solid var(--teal);font:1.12rem/1.6 Georgia,serif}
+blockquote p{margin:0 0 10px}blockquote p:last-child{margin:0}
+.lead{margin:26px 0 30px;font-size:1.25rem}.lead p:last-child{font-size:1.4rem;line-height:1.35;color:var(--teal)}
+button,select{font:inherit;color:var(--ink);background:#1d3a4c;border:1px solid #5b7f90;border-radius:8px;min-height:46px;padding:8px 16px}
+button{cursor:pointer}button:hover{background:#26495d}button.go{background:var(--teal);color:#0b1a20;border-color:var(--teal);font-weight:650}button.go:hover{background:#a5efdf}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
+#lab{background:var(--p);border:1px solid var(--rule);border-radius:12px;padding:16px;margin:18px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+#msg{margin:0 0 10px}.warn{color:var(--gold)}
+ol{padding-left:1.3em}li{margin-bottom:10px}details{border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin:14px 0}summary{cursor:pointer;color:var(--teal);font-weight:600;padding:4px 0}details p:first-of-type{margin-top:10px}
+.formula{font:1rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--lav);overflow-wrap:anywhere}
+textarea{width:100%;min-height:110px;margin-top:10px;background:#0f2230;color:var(--ink);border:1px solid var(--rule);border-radius:8px;font:.8rem/1.4 ui-monospace,monospace;padding:10px}
+.compare{width:100%;border-collapse:collapse;font-size:.93rem;line-height:1.45;margin:4px 0 18px}.compare th,.compare td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule)}.compare thead th{color:var(--teal)}.compare tbody th{font-weight:500;color:var(--mute);width:24%}
+footer{border-top:1px solid var(--rule);padding-top:18px;color:var(--mute);font-size:.88rem}
+#clock{height:5px;background:#0f2230;border-radius:3px;overflow:hidden;margin:0 0 14px}#clock i{display:block;height:100%;width:0;background:var(--gold)}
+#stage{min-height:322px}#task{font-weight:600;margin:0 0 10px}
+.telling{background:#0f2230;border-radius:10px;padding:16px 18px;margin:0 0 14px;font-size:1.05rem;line-height:1.6}.telling p{margin:0;white-space:pre-wrap}.telling p+p{margin-top:4px}
+.grid{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;font-size:.92rem}.grid th{font-weight:500;color:var(--mute);line-height:1.3;padding:4px 2px;text-align:center}.grid td{text-align:center;padding:12px 2px;border-radius:6px;font-weight:650;color:#0b1a20;background:var(--lav)}.grid td.yes{background:var(--teal)}
+#sure{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 12px}#sure button{padding:8px 4px;font-size:.92rem;line-height:1.25}
+.case{font-size:1.3rem;font-weight:650;margin:0 0 4px}.seen{list-style:none;padding:0;margin:0 0 14px}.seen li{margin:0 0 4px}
+.score{display:grid;grid-template-columns:7em 1fr 6.2em;gap:10px;align-items:center;font-size:.93rem;margin:0 0 9px}.score .track{position:relative;height:16px;background:#0f2230;border-radius:3px}.score b{position:absolute;left:0;top:0;bottom:0;background:#5f8ea3;border-radius:3px}.score.best b{background:var(--teal)}.score .track::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}.score span:last-child{font-variant-numeric:tabular-nums}
+input[type=text]{font:inherit;color:var(--ink);background:#0f2230;border:1px solid #5b7f90;border-radius:8px;min-height:46px;padding:8px 12px;width:100%;margin:6px 0 10px}
+@media(max-width:620px){.telling{font-size:1rem;padding:14px}.grid{font-size:.78rem;border-spacing:3px}#sure button{font-size:.8rem;padding:8px 1px}.score{grid-template-columns:5.6em 1fr 5.4em;gap:8px;font-size:.88rem}}
+@media(max-width:420px){main{width:calc(100% - 28px)}#lab{margin:18px -6px;padding:14px 10px}}
+</style></head><body><main>
+<nav aria-label="Site"><a href="human-attention-topology.html">← Human attention is a swarm topology problem</a><a href="rotation-memory-test.html">Rotation test</a><a href="./">Swarm Topology Atlas</a></nav>
+<h1>Until it clicks</h1>
+<p class="sub">The same complicated thing, told different ways. Most tellings bounce off. A swarm's job is to find the one that doesn't, and to know that it worked.</p>
+<blockquote class="lead"><p data-source="original">My kind of idea involved varying the representation (like words) that any agent feeds a human so a human can understand complicated things they otherwise wouldn't be able to understand if a swarm didn't figure out the way to finally make them understand something complicated. It could be KL divergence between the two readers, for example.</p></blockquote>
+<p class="small">Passages with a teal line are Alex K. Chen's own words, lightly edited here for spelling and punctuation. Everything else is AI-assisted. The test runs in this tab, and nothing you do in it is sent or stored.</p>
+
+<section aria-labelledby="e"><h2 id="e">One rule, two tellings</h2>
+<p>Three switches, A, B and C, decide whether adding X helps or hurts. Here is the whole rule:</p>
+<div class="telling" id="ex-list"></div>
+<p>Now close your eyes and say what happens with A on, B off, C on. Here it is again:</p>
+<div class="telling" id="ex-story"></div>
+<p>Both say exactly the same thing about all eight cases. Only one of them is likely to still be in your head a minute from now.</p>
+<noscript><p>The examples and the test need JavaScript. The reasoning below doesn't.</p></noscript></section>
+
+<section aria-labelledby="k"><h2 id="k">The gap between two readers</h2>
+<p>Reader one already gets it. Reader two is you. Ask you both the same question and each of you gives a probability. The KL divergence between the two says how far short of them you are, in bits.</p>
+<p class="formula">missing = KL(knower ‖ you) = Σ p(answer) · log₂[ p(answer) / q(answer) ]</p>
+<p>p is the knower's belief and q is yours. The knower here is certain, so it comes down to how much you bet on the right answer:</p>
+<table class="compare"><thead><tr><th scope="col">What you said</th><th scope="col">Bits missing</th></tr></thead><tbody id="bits"></tbody></table>
+<p>Two things make this better than counting right answers. Being confidently wrong costs more than not knowing, so a telling that misleads you scores worse than no telling at all. And every question is a specific case, so you have to use the rule, not just recognize the words.</p><p class="small">"Sure" counts as 90%, so a perfect session scores 0.15, not 0. Otherwise one slip of the finger could outweigh everything else.</p></section>
+
+<section aria-labelledby="t"><h2 id="t">Find your telling</h2>
+<p>Each round hides a new rule. You get one telling of it, then it disappears and you answer four questions. Every telling is complete, so someone who took it in perfectly would get every question right.</p>
+<ol><li><strong>Search.</strong> You see all six tellings once, then the best three twice more.</li><li><strong>Check.</strong> Your best telling goes up against the full list, eight rounds each, on rules you haven't seen.</li></ol>
+<p>It takes 28 readings, about 15 minutes. If the first six are easy for you, it adds a switch and starts the search again.</p>
+<div id="lab"><div class="row between small"><span id="where">Not started</span><span class="row"><label>Switches <select id="size"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label><label>Reading time <select id="look"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option></select></label></span></div>
+<div id="clock" aria-hidden="true"><i></i></div>
+<div id="stage"><p id="task" aria-live="polite">Press start when you're ready to read.</p><div id="body"></div><button class="go" id="go">Start</button></div></div></section>
+
+<section aria-labelledby="r"><h2 id="r">What got through</h2>
+<p id="verdict" aria-live="polite">Your results show up here after the first reading.</p>
+<div id="results"></div>
+<div id="logbox" hidden><button id="copy">Copy my log</button> <span id="copied" class="small" aria-live="polite"></span><textarea id="log" readonly hidden aria-label="Your log as JSON"></textarea></div></section>
+
+<section aria-labelledby="u"><h2 id="u">Use it on something you don't get</h2>
+<p>The rules above are invented, so that everyone starts from zero. The same loop works on real topics if you have agents to write the tellings. Name something you've bounced off, and paste this into any capable assistant, or split it across several.</p>
+<label for="topic">What don't you get yet?</label><input type="text" id="topic" maxlength="200" placeholder="Why does a three-way interaction flip on a log scale?">
+<button id="grab">Copy the prompt</button> <span id="grabbed" class="small" aria-live="polite"></span>
+<details><summary>Read the prompt first</summary><p class="small" id="ptext" style="white-space:pre-wrap"></p></details>
+<p class="small">The assistant writes the questions and marks them, so its mistakes count against you. For anything that matters, check the answers with someone who knows.</p></section>
+
+<section aria-labelledby="w"><h2 id="w">Why a swarm, and where it can fool you</h2>
+<p><strong>Words alone can unlock things.</strong> Take probability puzzles, such as how worried to be after a positive test. Across many studies, 4% of people solved them when they were written in percentages. When the same tasks were written as counts of people, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6194348/">24% did</a>. That's a big jump from one change of words, and three in four people still didn't get it. So one better telling isn't the end. You keep looking, per person.</p>
+<p><strong>Scoring tellings by what they do to your beliefs isn't new.</strong> It's called <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8110978/">Bayesian teaching</a>, and it picks examples by how close they bring a learner to a target. What a swarm adds is the supply: many kinds of telling, made on demand, for one person.</p>
+<p><strong>More tellings also means more luck.</strong> This is the trap. In a simulation where all six tellings worked equally badly, the winning one still looked 0.6 bits better than the list during the search. On fresh rules the difference was zero. A swarm that tries everything and reports its favorite will always seem to have made it click. That's the only reason the second part of the test exists.</p>
+<p><strong>No agents run on this page.</strong> The six tellings were written ahead of time, one per kind of adviser. The page only does the choosing and the checking.</p></section>
+
+<section aria-labelledby="s"><h2 id="s">Scoring, limits and next steps</h2>
+<details><summary>The six tellings</summary><ul><li><strong>Full list:</strong> every case, one per line. This is the comparison, because it's what you'd get with no help.</li><li><strong>Score formula:</strong> the same signed parts the other pages call principal components.</li><li><strong>If/then:</strong> the shortest set of branches. This is the "turned" version of the parts: what happens in each situation, rather than the average and its exceptions.</li><li><strong>Short rule:</strong> the rule in a sentence or two.</li><li><strong>Story:</strong> the same rule as something familiar.</li><li><strong>Map:</strong> a colored grid.</li></ul></details>
+<details><summary>How it decides</summary><p>The check compares your winner with the full list in eight pairs. It asks how often a gap this big would turn up if the two labels were swapped at random within pairs. It calls a difference only if that's 5% or less and the gap is at least 0.15 bits. "Clicked" also means you were missing half a bit or less with the winner.</p></details>
+<details><summary>How much to trust one session</summary><p>I simulated readers who either get a telling or don't, with the odd slip.</p><ul><li><strong>All six equally good or equally bad:</strong> it claimed a difference in 2 to 4% of sessions.</li><li><strong>One telling works nearly always, the list a quarter of the time:</strong> the search picked the right one in about 70% of sessions, and the check confirmed a difference in 50 to 60%.</li></ul><p>So a yes means something. "No clear difference" from one session means little, and pooling logs helps.</p></details>
+<details><summary>What this can't tell you</summary><p>These rules are small and made up. Following one for a minute isn't the same as understanding gene interactions or a proof, where you also need to know what the words refer to.</p><p>You get better with practice, and you'll start to recognize the kinds of rule. Shuffling the order spreads that evenly, but doesn't remove it. And the best telling here may depend on the rule as much as on you: counting is perfect for one kind and useless for another.</p></details>
+<details><summary>What to try next</summary><ul><li><strong>Live agents.</strong> Let agents write new tellings from what you got wrong, rather than choosing from six.</li><li><strong>Two real people.</strong> Give both the same words and measure the KL between them. If it's large, one text can't serve both.</li><li><strong>Keep it from fading.</strong> Ask again a day later. Then vary whether the back-up of each idea sits somewhere that fails separately, such as words plus a picture.</li></ul></details></section>
+<footer><p>A branch of <a href="human-attention-topology.html#until-it-clicks">Human attention is a swarm topology problem</a> by <a href="https://thealexkchen.github.io/">Alex K. Chen</a>, January 1, 2027. Invented rules only.</p></footer>
+</main><script src="click-core.js"></script><script src="click.js"></script></body></html>
